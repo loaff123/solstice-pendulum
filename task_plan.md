@@ -8,11 +8,11 @@ Collaborate with GPT-6.3-Astra (persistent Codex thread, `ultra` reasoning effor
 
 ## Next Step
 
-All phases complete. Deliver concise final report and launch instructions to user.
+Prepare README, screenshots, 630×500 itch.io cover image, and Windows release ZIP; then publish repository + v1.0.0 Release to GitHub (`loaff123/solstice-pendulum`) and publish game page + build to itch.io.
 
 ## Current Phase
 
-Phase 5 (Complete)
+Phase 6
 
 ## Phases
 
@@ -53,6 +53,20 @@ Phase 5 (Complete)
 - [x] Commit final clean repository state and verify zero stray temporary artifacts
 - [x] Deliver concise structured summary to user with launch instructions and collaboration audit trail
 - **Status:** complete
+
+### Phase 6: Publish to GitHub (Repository + Release v1.0.0)
+
+- [ ] Prepare `README.md`, `docs/screenshots/`, `itch_cover.png`, and `build/SolsticePendulum-v1.0.0-win64.zip`
+- [ ] Create public GitHub repo `loaff123/solstice-pendulum` and push `main`
+- [ ] Create GitHub Release `v1.0.0` and upload Windows build ZIP
+- **Status:** in_progress
+
+### Phase 7: Publish to itch.io
+
+- [ ] Inspect itch.io authentication / browser access (reusing existing session or sanctioned browser flow)
+- [ ] Create itch.io game page with cover image, screenshots, bilingual description, and `SolsticePendulum-v1.0.0-win64.zip`
+- [ ] Verify live GitHub and itch.io URLs
+- **Status:** pending
 
 ## Key Questions
 
