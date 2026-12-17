@@ -1,0 +1,14 @@
+# Godot 4+ specific ignores
+.godot/
+
+# Godot-specific ignores
+.nomedia
+*.translation
+export_presets.cfg.bak
+
+# Builds & QA temp captures (keep final build separately if desired)
+qa_screenshots/
+*.log
+__pycache__/
+*.pyc
+.pytest_cache/

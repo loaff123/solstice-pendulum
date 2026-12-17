@@ -1,0 +1,83 @@
+# Task Plan: Solstice Pendulum (《日蚀钟摆》) — Antigravity × GPT-6.3-Astra Collaboration
+
+Use this file as the durable roadmap for the task. Create it before complex work and keep it current as phases change.
+
+## Goal
+
+Collaborate with GPT-6.3-Astra (persistent Codex thread, `ultra` reasoning effort) inside `c:\Users\X\Desktop\NewGame2` to design, build, iteratively QA-review/reject/refine, and ship a complete, visually striking, aurally rich, thoroughly verified Godot 4.7.2 indie game (*Solstice Pendulum / 《日蚀钟摆》*) with zero user interruption.
+
+## Next Step
+
+Dispatch Milestone 1 brief to GPT-6.3-Astra in a persistent Codex session (`-m gpt-6.3-astra -c model_reasoning_effort="ultra"`) inside `c:\Users\X\Desktop\NewGame2`, then perform strict QA Gate 1 verification.
+
+## Current Phase
+
+Phase 2
+
+## Phases
+
+### Phase 1: Creative Pitch, Spec Authoring & Workspace Setup
+
+- [x] Inspect environment (Godot 4.7.2, Codex CLI 0.178.0-alpha.5, GPT-6.3-Astra capabilities, Python Pillow/NumPy/SciPy, Windows CJK fonts)
+- [x] Initialize Git repository and planning files (`task_plan.md`, `findings.md`, `progress.md`)
+- [x] Author Producer specs: `docs/GDD.md`, `docs/ART_AUDIO_SPEC.md`, `docs/MILESTONES.md`
+- **Status:** complete
+
+### Phase 2: Milestone 1 — Foundation, Art/Audio Pipeline & Core Vertical Slice (Astra Build + QA Gate 1)
+
+- [ ] Launch persistent GPT-6.3-Astra Codex session (`ultra` effort) for Milestone 1
+- [ ] Inspect generated art PNGs visually and audit WAV audio files programmatically
+- [ ] Run Godot 4.7.2 headless tests + render live gameplay screenshots and visually inspect
+- [ ] Approve Milestone 1 or reject & resume Astra session until all Gate 1 criteria pass
+- **Status:** in_progress
+
+### Phase 3: Milestone 2 — Enemy Roster, 5 Waves, Grand Horologist Boss & 9 Relics (Astra Build + QA Gate 2)
+
+- [ ] Resume persistent GPT-6.3-Astra session for Milestone 2
+- [ ] Audit all 4 enemies, Boss phases, 9 relic mechanics, and headless combat simulations
+- [ ] Capture and visually inspect combat, shield/backstab, Relic Draft, and Boss Wave 5 screenshots
+- [ ] Approve Milestone 2 or reject & resume Astra session until all Gate 2 criteria pass
+- **Status:** pending
+
+### Phase 4: Milestone 3 — Full Bilingual UI, Game Feel Juice, Adaptive Audio & Polish (Astra Build + QA Gate 3)
+
+- [ ] Resume persistent GPT-6.3-Astra session for Milestone 3
+- [ ] Conduct full visual inspection across Title (ZH/EN), Combat, Chrono-Aim, Recall/Chime, Relics, Boss, Pause, Victory/Defeat
+- [ ] Audit adaptive 3-layer BGM, musical chimes, save persistence, zero console errors/warnings
+- [ ] Reject & refine until Ship-Readiness Gate passes cleanly
+- **Status:** pending
+
+### Phase 5: Final Verification, Windows Export & Delivery
+
+- [ ] Have Astra verify clean Windows export (or runnable Godot launcher) and run final regression suite
+- [ ] Commit final clean repository state and verify zero stray temporary artifacts
+- [ ] Deliver concise structured summary to user with launch instructions and collaboration audit trail
+- **Status:** pending
+
+## Key Questions
+
+1. How does Codex CLI expose `persistent` mode and `ultra` reasoning effort for `gpt-6.3-astra`?
+   - **Resolved:** Verified via `codex debug prompt-input` and `codex app-server generate-json-schema`. In Codex CLI, `persistent` and `ultra` are mutually exclusive enum values on `model_reasoning_effort` (and `persistent_mode` is not a separate `-c` key). Persistent threads (`codex exec` without `--ephemeral` + `codex exec resume <SESSION_ID>`) keep state across turns, while `-c model_reasoning_effort="ultra"` activates maximum reasoning with proactive multi-agent delegation. We use a persistent Codex thread + `-m gpt-6.3-astra -c model_reasoning_effort="ultra"` and document this clearly.
+2. What Godot version and local asset tools are installed?
+   - **Resolved:** Godot `4.7.2.stable` at `D:\DevTools\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe` (and GUI `.exe`) with Windows debug/release export templates installed. Python 3.11.9 has `PIL`, `numpy`, `scipy`, `matplotlib`. Windows has `NotoSerifSC-VF.ttf`, `NotoSansSC-VF.ttf`, `msyh.ttc`.
+
+## Decisions Made
+
+| Decision | Rationale |
+|----------|-----------|
+| Game concept: *Solstice Pendulum (《日蚀钟摆》)* — 2D top-down stained-glass clockwork ricochet-and-recall arena roguelite | Unmistakable visual identity, instant 5-second core hook (Launch → Ricochet → Snap Recall → Perfect Catch), deep tactical synergy (Belfry Golem shield backstabs, Sanctuary Bells, 9 relics, Boss phases), naturally musical SFX/BGM, and high visual & automated testability in Godot 4.7.2. |
+| Strict role separation: Antigravity writes only planning/spec/review docs and runs QA checks; GPT-6.3-Astra writes ALL art, audio, GDScript, shaders, scenes, and Godot project files | Directly obeys user requirement: "你负责创意立项，拆解需求，验收或者打回。6.3负责美术与音效，编写代码以及godot工程。" |
+| Persistent Codex thread + `ultra` reasoning effort (`codex exec` then `codex exec resume <id>`) | Preserves full engineering/art context across milestones and rejection loops while utilizing Astra 6.3's `ultra` effort + multi-agent delegation. |
+| Default language 简体中文 with instant EN toggle + verified CJK font rendering | Matches user's language and eliminates missing-glyph tofu risks via explicit screenshot verification. |
+
+## Errors Encountered
+
+| Error | Attempt | Resolution |
+|-------|---------|------------|
+| `init-session.ps1` blocked by PowerShell ExecutionPolicy | 1 | Followed `planning-with-files` fallback rule: preserved exact shipped template structure manually without changing system execution policy (native validation script unavailable under current policy). |
+
+## Notes
+
+- Producer owns `task_plan.md`, `findings.md`, `progress.md`, and `docs/` spec/review files.
+- GPT-6.3-Astra owns `project.godot`, `scenes/`, `scripts/`, `shaders/`, `assets/`, `resources/`, `tests/`, `tools/`, `export_presets.cfg`, and `docs/DELIVERY_LOG.md`.
+- Every QA gate requires concrete evidence: Godot test execution output + visual inspection of actual rendered PNGs + programmatic WAV audio checks.
