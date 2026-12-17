@@ -8,11 +8,11 @@ Collaborate with GPT-6.3-Astra (persistent Codex thread, `ultra` reasoning effor
 
 ## Next Step
 
-Dispatch Milestone 1 brief to GPT-6.3-Astra in a persistent Codex session (`-m gpt-6.3-astra -c model_reasoning_effort="ultra"`) inside `c:\Users\X\Desktop\NewGame2`, then perform strict QA Gate 1 verification.
+Resume persistent GPT-6.3-Astra thread (`01a2840d-2a8a-7603-9aef-b9bb7a83702e`) with `ultra` reasoning effort for Milestone 2 (all 4 enemies, 5 campaign waves + Endless Eclipse, Grand Horologist Boss, all 9 Horology Relics + Relic Draft UI, expanded tests & M2 QA screenshots).
 
 ## Current Phase
 
-Phase 2
+Phase 3
 
 ## Phases
 
@@ -25,11 +25,11 @@ Phase 2
 
 ### Phase 2: Milestone 1 — Foundation, Art/Audio Pipeline & Core Vertical Slice (Astra Build + QA Gate 1)
 
-- [ ] Launch persistent GPT-6.3-Astra Codex session (`ultra` effort) for Milestone 1
-- [ ] Inspect generated art PNGs visually and audit WAV audio files programmatically
-- [ ] Run Godot 4.7.2 headless tests + render live gameplay screenshots and visually inspect
-- [ ] Approve Milestone 1 or reject & resume Astra session until all Gate 1 criteria pass
-- **Status:** in_progress
+- [x] Launch persistent GPT-6.3-Astra Codex session (`ultra` effort) for Milestone 1
+- [x] Inspect generated art PNGs visually and audit WAV audio files programmatically
+- [x] Run Godot 4.7.2 headless tests + render live gameplay screenshots and visually inspect
+- [x] Approve Milestone 1 or reject & resume Astra session until all Gate 1 criteria pass
+- **Status:** complete
 
 ### Phase 3: Milestone 2 — Enemy Roster, 5 Waves, Grand Horologist Boss & 9 Relics (Astra Build + QA Gate 2)
 
@@ -37,7 +37,7 @@ Phase 2
 - [ ] Audit all 4 enemies, Boss phases, 9 relic mechanics, and headless combat simulations
 - [ ] Capture and visually inspect combat, shield/backstab, Relic Draft, and Boss Wave 5 screenshots
 - [ ] Approve Milestone 2 or reject & resume Astra session until all Gate 2 criteria pass
-- **Status:** pending
+- **Status:** in_progress
 
 ### Phase 4: Milestone 3 — Full Bilingual UI, Game Feel Juice, Adaptive Audio & Polish (Astra Build + QA Gate 3)
 

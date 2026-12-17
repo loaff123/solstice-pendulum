@@ -42,8 +42,12 @@
 - Godot 4.7.2 console binary: `D:\DevTools\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe`
 - Godot 4.7.2 GUI binary: `D:\DevTools\Godot\4.7.2\Godot_v4.7.2-stable_win64.exe`
 - Codex CLI binary: `C:\Program Files\WindowsApps\OpenAI.Codex_26.1212.5555.0_x64__2p2nqsd0c76g0\app\resources\codex.exe`
+- Persistent GPT-6.3-Astra Thread ID (`ultra` reasoning): `01a2840d-2a8a-7603-9aef-b9bb7a83702e`
 - Producer specs: `docs/GDD.md`, `docs/ART_AUDIO_SPEC.md`, `docs/MILESTONES.md`
 
 ## Visual/Browser Findings
 
-- (Will be updated after every QA Gate screenshot inspection.)
+- **QA Gate 1 (`qa_screenshots/assets.png`, `m1_arena_idle.png`, `m1_chrono_aim.png`, `m1_recall_chime.png`, `m1_arena_en.png`, `m1_bell.png`, `m1_catch.png`, `m1_dash.png`)**:
+  - Commercial-grade stained-glass/brass sprite craft across all 36 PNGs (especially Grand Horologist rose-window core, Belfry Golem rear amber weakpoint, all 9 relic medallions, and ornate clockface dial).
+  - Clean Noto Serif SC / Noto Sans SC rendering in both ZH and EN; zero tofu boxes, zero clipping, clear 2-bounce Chrono Aim preview and Solar Chime feedback.
+  - Polish note for M2: soften Phase Dash afterimage ghost alpha so busy combat stays crisp.

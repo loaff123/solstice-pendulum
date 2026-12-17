@@ -19,10 +19,22 @@
 
 ### Phase 2: Milestone 1 — Foundation, Art/Audio Pipeline & Core Vertical Slice
 
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-17 23:50+11:00
 - Actions taken:
-  - Preparing to commit Phase 1 Producer specs and dispatch Milestone 1 to GPT-6.3-Astra (persistent session, `ultra` effort).
+  - Dispatched Milestone 1 to GPT-6.3-Astra persistent thread `01a2840d-2a8a-7603-9aef-b9bb7a83702e` (`ultra` effort).
+  - Completed independent QA Gate 1 audit (`docs/QA_REVIEW_M1.md`): verified all 36 art PNGs, 29 WAVs, 4 shaders, 288 passing headless assertions, and 7 rendered Vulkan screenshots.
+  - Approved Milestone 1 with minor visual polish note (dash ghost opacity) carried into Milestone 2.
+- Files created/modified:
+  - Astra delivered Godot 4.7.2 project, `tools/generate_art.py`, `tools/generate_audio.py`, `tools/verify_assets.py`, `assets/`, `shaders/`, `scenes/`, `scripts/`, `tests/`, `docs/DELIVERY_LOG.md`.
+  - Producer wrote `docs/QA_REVIEW_M1.md`.
+
+### Phase 3: Milestone 2 — Enemy Roster, 5 Waves, Grand Horologist Boss & 9 Relics
+
+- **Status:** in_progress
+- **Started:** 2026-12-18 00:14+11:00
+- Actions taken:
+  - Committing approved Milestone 1 baseline and resuming persistent GPT-6.3-Astra session for Milestone 2.
 
 ## Test Results
 
