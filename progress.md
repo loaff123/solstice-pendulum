@@ -43,10 +43,21 @@
 
 ### Phase 4: Milestone 3 — Full Bilingual UI, Game Feel Juice, Adaptive Audio, Polish & Windows Export
 
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-18 00:40+11:00
 - Actions taken:
-  - Committing approved Milestone 2 baseline and dispatching Milestone 3 + Windows export to persistent GPT-6.3-Astra session.
+  - Resumed persistent GPT-6.3-Astra session (`01a2840d-2a8a-7603-9aef-b9bb7a83702e`, `ultra`) for Milestone 3.
+  - Completed independent QA Gate 3 final audit (`docs/QA_REVIEW_M3.md`): verified `1,005/1,005` passing assertions, 91/91 ZH↔EN localization keys, 16-frame Vulkan capture run, visual inspection of 13 rendered screens (confirming HDR bloom clamp fix and zero typography/layout issues), and standalone `build/SolsticePendulum.exe` smoke launch (`exit 0`).
+- Files created/modified:
+  - Astra delivered `scenes/ui/title_screen.tscn`, `scripts/ui/title_*.gd`, `scripts/ui/cathedral_panel.gd`, `scripts/ui/panel_brasswork.gd`, `scripts/ui/veil.gd`, `scripts/autoload/profile_store.gd`, `shaders/title_eclipse.gdshader`, `export_presets.cfg`, `tests/ship_checks.gd`, `build/SolsticePendulum.exe`, and updated `docs/DELIVERY_LOG.md`.
+  - Producer wrote `docs/QA_REVIEW_M3.md` and ignored `build/` in `.gitignore` while retaining `build/SolsticePendulum.exe` on disk.
+
+### Phase 5: Final Verification, Windows Export & Delivery
+
+- **Status:** complete
+- **Started:** 2026-12-18 01:02+11:00
+- Actions taken:
+  - Committed final clean ship-ready repository state and prepared final handoff summary for user.
 
 ## Test Results
 

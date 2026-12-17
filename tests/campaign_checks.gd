@@ -196,6 +196,9 @@ func _clear(suite, arena, wave: int, before: int) -> void:
 	suite._ok(c.mode == "clear" and arena.run.score >= before + 300 * wave and
 		not arena.run.core_blocked and _actors(arena).is_empty() and _actors(arena, &"hostile_orbs").is_empty(),
 		"Wave %d clear awards score and removes all hazards" % wave)
+	if wave % 5 == 0:
+		suite._ok(_audio._voices[_audio._next_voice - 1].stream == _audio._sounds["victory"],
+			"Boss shatter starts the victory cue before the cascade")
 	if "stained_aegis" in arena.run.relics:
 		suite._ok(arena.run.aegis, "Wave clear replenishes the Aegis")
 	_tick(arena, 134)
@@ -234,6 +237,8 @@ func _draft(suite, arena, wave: int) -> void:
 		suite._ok(arena.hud.draft_hit(arena.pointer) == index and arena.hud._card_light[index] > 0.9
 			and absf(arena.hud._tilt[index]) > 0.01, "Lifted, tilted card remains selectable")
 		_click(arena, arena.pointer)
+	suite._ok(_audio._voices[_audio._next_voice - 1].stream == _audio._sounds["relic_pick"],
+		"Relic selection starts its confirmation cue")
 	if pick == "tempo":
 		suite._ok(is_equal_approx(run.bonus_power, strength + 0.1), "Endless tempo increases damage")
 	else:

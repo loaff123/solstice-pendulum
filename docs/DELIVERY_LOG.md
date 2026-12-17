@@ -155,3 +155,74 @@ Viewed all four required 1280×720 PNGs under `qa_screenshots/`. Reduced the Gol
 | `m2_relic_draft.png` | `EA795DB4281C5B0EB8CD3E448C99471EC714F2D137CFB0A3213B6A110E9496A4` |
 | `m2_boss_phase1.png` | `CF9854F3A3D695FA348BC73D310954E266B3EFFBDA600600631F1CE8705380FA` |
 | `m2_boss_phase2.png` | `4F4F30AF8CBEB80D00641D7E820D4CE21F93385C7869305B6E7A846FF0D56EB2` |
+
+## Milestone 3 · Phase 4 and Windows export
+
+Reviewed the Producer's `task_plan.md`, three specifications and QA Gate 2 review against approved baseline `09f1b69`. The implementation sequence covers the connected title, settings and run summaries, isolated save tests, glare control, rendered checks, then release export and verification. Producer-owned planning and review files remain read-only.
+
+### Gate 3 handoff
+
+Implementation and local verification are complete. Antigravity owns the QA verdict. The Windows game is ready to launch from [build/SolsticePendulum.exe](../build/SolsticePendulum.exe). The build stays on disk outside version control. No commit or change to the Producer's ignore rules was made.
+
+- The main scene is `scenes/ui/title_screen.tscn`. The animated brass orrery, star chart, sun, eclipse, tether and dust frame a bilingual keyboard and mouse menu. The title reads the best-record plaque from the active profile. A 0.14 s fade on each side of a scene change locks input during the transition.
+- Start Run enters Wave 1. Direct Endless starts a fresh run at Wave 6. Continue Endless keeps the campaign's four relics and cumulative stats. The summary clock measures combat time and excludes menus and wave interludes. Score and wave improve independently. The campaign victory increments the victory count once.
+- Esc, P or the HUD pause button opens the shared settings panel. It freezes simulation, restores time scale to 1 and filters the music to 950 Hz. Live language, shake and three independent volume controls also work from the title. The enabled shake setting gates camera trauma. Wave 1 move, throw, recall and dash prompts check off and fade. The Wave 2 and later combat captures have no prompts.
+- `user://save.json` stores language, Master/BGM/SFX gains, shake, best score, best wave and total victories. Writes use a temporary sibling and rename. Missing or invalid profiles recover with safe defaults. Scripted test trees use memory unless given an explicit test path. The suite created and removed disposable profiles under `qa_screenshots/`. The title capture uses an in-memory best record.
+- Reduced stacked HDR highlights, tightened the precision of the boss flash and spaced nearby combat numbers. In the 108 × 108 center crop starting at (586, 306), pixels with all three channels at least 250 fell from 202 to 22 in `m2_all_relics` and from 305 to 25 in `m2_cross_cleave`. The exposed M3 boss shot has 25 such pixels out of 11,664. The eye and its surrounding glass facets remain visible. The firmament import supplies opaque alpha, removing a verbose RGB8 conversion warning on this GPU.
+
+### Verification on Windows
+
+Godot `4.7.2.stable.official.ed1daf0bf`, Forward+ on Vulkan 1.4.357, NVIDIA GeForce RTX 5070. The following PowerShell commands run from the project root.
+
+```powershell
+$g = 'D:\DevTools\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe'
+python -B tools/generate_art.py
+python -B tools/generate_audio.py
+python -B tools/verify_assets.py
+& $g --headless --path . --import
+& $g --headless --path . --script res://tests/run_tests.gd
+& $g --path . --script res://tests/capture_qa_shots.gd
+& $g --path . --script res://tests/capture_qa_shots.gd -- --extended
+& $g --path . --quit-after 180
+& $g --headless --path . --export-release "Windows Desktop" "build/SolsticePendulum.exe"
+```
+
+All commands exited 0. The final headless suite, normal project launch and rendered captures emitted no errors, parser warnings, runtime warnings or leak reports. The suite checked the orphan count after scene teardown. Selected output follows.
+
+```text
+PASS  36 unique PNGs, dimensions, color and alpha.
+PASS  29 stereo PCM16 WAVs at 44100 Hz, min RMS -25.22 dBFS, max peak 0.84000.
+PASS  3 stems, 16 bars at 108 BPM, 1568000 frames each.
+Localization · 91 keys per language, Noto Serif SC / Noto Sans SC
+  victory at 50.84s · 75 throws · 69 catches · 9 dashes · 74100 points
+Mixer · BGM  RMS -22.12 dBFS  peak 0.2300
+Mixer · SFX  RMS -12.17 dBFS  peak 0.7943
+Mixer · Master  RMS -12.02 dBFS  peak 0.9120
+PASS · 1005 assertions, 0 failures
+PASS rendered M1 + M2 + M3 sequences, 16 frames
+PASS rendered M1 + M2 + M3 sequences, 34 frames
+```
+
+- The integration run used real scene transitions, settings interactions, player actions and four drafts through the boss. The resulting victory panel shows 74,100 points, ×6 peak, 69 perfect catches, 16 backstabs and 00:45 combat time. It continued into Endless and tested pause, title return, direct Endless, restart, defeat and retry. Separate campaign checks cover Waves 6–12 including the Wave 10 reprise.
+- Checked both localization key sets, live switching, the full eight-field round trip, malformed files, volume drag and mute, record updates, shake, particle shards, inscriptions and 35/55/75 ms hitstop. The audio checks include all eight ascending chimes, menu hover/click, relic confirmation, victory and defeat, synchronized layers, high-chain and boss gains, pause and Chrono low-pass sweeps, and the SFX limiter. The measured ambient/combat/boss loop seam steps were 0.002106, 0.001343 and 0.001373. Bus measurements are from the final headless run and vary with mixer timing.
+- Reviewed all nine required 1280 × 720 PNGs at full resolution, plus alternate language, settings and defeat panels. Verified type, card boundaries, HUD, trajectory, backstab text and the exposed rose window. The final default and extended runs returned identical SHA-256 hashes for each required image on this system.
+
+| Render | SHA-256 |
+|---|---|
+| [m3_title_zh.png](../qa_screenshots/m3_title_zh.png) | `76CC48BFB23C87F4362510010CE7F99E6E124F533361C7B2CAF02F2DFA290BF1` |
+| [m3_title_en.png](../qa_screenshots/m3_title_en.png) | `AC43BEB62161598133B0C105FF2D0E49903339F94BA16D9CBDF65EE66AA3B792` |
+| [m3_combat_hud.png](../qa_screenshots/m3_combat_hud.png) | `42DB5CBE7C9AC9B591AFA2CDFE20F5E3B9174BC50B63A5B1FF5006803451A3BD` |
+| [m3_chrono_aim.png](../qa_screenshots/m3_chrono_aim.png) | `56681240A6753CCD0804CFDF36AA0460856050DDDD1FC8A2AD1D80D313CB48C7` |
+| [m3_recall_chime.png](../qa_screenshots/m3_recall_chime.png) | `42A117EF1D0AEB09B487B49553121BC1DB988CA6B05BD4EFD9D2F1B754837F2A` |
+| [m3_relic_draft.png](../qa_screenshots/m3_relic_draft.png) | `9C0E66334D999598E0FFE11EF6A4AE4AFC4A65BFFFB2D8E85A2BA53B977EA3D1` |
+| [m3_boss_battle.png](../qa_screenshots/m3_boss_battle.png) | `A6BFE9E5E408C337826F549F84FF2781E26C7736561999C732362FA1AE5608F3` |
+| [m3_pause_menu.png](../qa_screenshots/m3_pause_menu.png) | `AE364AE7D23E5A93F6DD2CB44B53FED4935BA2D44FB55DD00CF8C9EF6E70578E` |
+| [m3_victory_screen.png](../qa_screenshots/m3_victory_screen.png) | `40EA8FE2FF86B5B05574B79CEE55D38858FF694B4FDCB1D433228E824FFFE8F4` |
+
+### Standalone Windows release
+
+`export_presets.cfg` selects the installed Godot 4.7.2 Windows x86_64 release and debug templates in `D:/DevTools/Godot/4.7.2/templates/`, with an embedded pack. The export manifest includes all 36 PNG imports, 29 WAV imports, five shaders and three scenes. Tests, tools, project documents and screenshots are excluded. The single unsigned EXE is **144,065,408 bytes**, SHA-256 `F3BCFCF9AE9585D225D60FFFC5ABCF90518126810DE01BF98F2296454B2013DC`.
+
+- Ran `SolsticePendulum.exe --quit-after 180` from the build directory. Exit 0, zero bytes on stderr, no missing pack, resource, shader, font or audio errors. Log under `qa_screenshots/m3_launch.log`.
+- The release template disallows direct scene overrides. A further `--verbose --quit-after 360` test launched the game normally and sent Enter to its own title window. The log confirms that the embedded title, HUD, arena and all five shaders completed loading. Exit 0. See `qa_screenshots/m3_arena_exe.log`.
+- Verbose mode alone reports a Windows Vulkan loader registry lookup warning for layer manifests. Rendering and both EXE checks succeeded. No Windows registry or driver settings were changed. Rendering was verified on this machine with its installed CJK fonts. Other machines and independent human playtesting remain outside these local checks.

@@ -11,11 +11,12 @@
 background_mode = 3
 background_canvas_max_layer = 0
 glow_enabled = true
-glow_intensity = 0.67
-glow_strength = 1.05
+glow_intensity = 0.56
+glow_strength = 1.0
 glow_blend_mode = 0
-glow_hdr_threshold = 1.04
-glow_hdr_scale = 1.35
+glow_hdr_threshold = 1.18
+glow_hdr_scale = 1.18
+glow_hdr_luminance_cap = 2.6
 
 [sub_resource type="ShaderMaterial" id="Chrono"]
 resource_local_to_scene = true

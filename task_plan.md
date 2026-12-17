@@ -8,11 +8,11 @@ Collaborate with GPT-6.3-Astra (persistent Codex thread, `ultra` reasoning effor
 
 ## Next Step
 
-Resume persistent GPT-6.3-Astra thread (`01a2840d-2a8a-7603-9aef-b9bb7a83702e`) with `ultra` reasoning effort for Milestone 3 (Animated Celestial Orrery Title Screen as main scene, Pause/Settings overlay, Victory/Defeat summary with `user://save.json` persistence, HDR bloom polish, complete end-to-end tests + 9-shot QA suite, and standalone Windows `.exe` export).
+All phases complete. Deliver concise final report and launch instructions to user.
 
 ## Current Phase
 
-Phase 4
+Phase 5 (Complete)
 
 ## Phases
 
@@ -41,18 +41,18 @@ Phase 4
 
 ### Phase 4: Milestone 3 — Full Bilingual UI, Game Feel Juice, Adaptive Audio & Polish (Astra Build + QA Gate 3)
 
-- [ ] Resume persistent GPT-6.3-Astra session for Milestone 3
-- [ ] Conduct full visual inspection across Title (ZH/EN), Combat, Chrono-Aim, Recall/Chime, Relics, Boss, Pause, Victory/Defeat
-- [ ] Audit adaptive 3-layer BGM, musical chimes, save persistence, zero console errors/warnings
-- [ ] Reject & refine until Ship-Readiness Gate passes cleanly
-- **Status:** in_progress
+- [x] Resume persistent GPT-6.3-Astra session for Milestone 3
+- [x] Conduct full visual inspection across Title (ZH/EN), Combat, Chrono-Aim, Recall/Chime, Relics, Boss, Pause, Victory/Defeat
+- [x] Audit adaptive 3-layer BGM, musical chimes, save persistence, zero console errors/warnings
+- [x] Reject & refine until Ship-Readiness Gate passes cleanly
+- **Status:** complete
 
 ### Phase 5: Final Verification, Windows Export & Delivery
 
-- [ ] Have Astra verify clean Windows export (or runnable Godot launcher) and run final regression suite
-- [ ] Commit final clean repository state and verify zero stray temporary artifacts
-- [ ] Deliver concise structured summary to user with launch instructions and collaboration audit trail
-- **Status:** pending
+- [x] Have Astra verify clean Windows export (`build/SolsticePendulum.exe`) and run final regression suite
+- [x] Commit final clean repository state and verify zero stray temporary artifacts
+- [x] Deliver concise structured summary to user with launch instructions and collaboration audit trail
+- **Status:** complete
 
 ## Key Questions
 

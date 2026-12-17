@@ -5,7 +5,7 @@ const HEART := preload("res://assets/ui/ui_heart_full.png")
 const EMPTY := preload("res://assets/ui/ui_heart_empty.png")
 const PIP := preload("res://assets/ui/ui_dash_pip.png")
 const AEGIS := preload("res://assets/ui/ui_aegis_icon.png")
-const SUN := preload("res://assets/sprites/sun_pendulum.png")
+
 const RELIQUARY := preload("res://scripts/ui/reliquary.gd")
 const PAPER := Color("f4ede0")
 const BRASS := Color("c99a49")
@@ -378,33 +378,11 @@ func _clear() -> void:
 	_text(p - Vector2(0, 13), _word("cleared"), 25, GOLD, true)
 	_text(p + Vector2(0, 19), _wave_name(), 16, PAPER)
 
-func _summary(victory: bool) -> void:
-	var p := size * 0.5
-	var tint := GOLD if victory else Color("ff9586")
-	RELIQUARY.glow(self, p, Vector2(806, 740), Color(tint, 0.14))
-	_plate(p, 332, 206)
-	_title_ornament(p - Vector2(0,134), 176, tint)
-	var seal := p - Vector2(0,206)
-	draw_circle(seal, 45, INK)
-	draw_circle(seal, 45, BRASS, false, 1.8, true)
-	RELIQUARY.glow(self, seal, Vector2(162,162), Color(tint,0.44))
-	draw_texture_rect(SUN if victory else EMPTY, Rect2(seal - Vector2(35,35), Vector2(70,70)), false)
-	_text(p - Vector2(0,134), _word("victory" if victory else "defeat"), 34, tint, true)
-	_text(p - Vector2(0,85), _wave_name(), 18, PAPER)
-	var values := ["%06d" % run.score, "×%d" % run.peak_chain, str(run.perfects)]
-	for i in 3:
-		var column := p + Vector2((i - 1) * 162,0)
-		_text(column - Vector2(0,24), _word(["score","best_chain","perfects"][i]), 16, TEAL)
-		_text(column + Vector2(0,14), values[i], 28, PAPER, true)
-	_plate(p + Vector2(0,103), 182, 30)
-	_text(p + Vector2(0,103), _word("beyond" if victory else "retry"), 20, GOLD, true)
-	_text(p + Vector2(0,162), _word("confirm"), 16, PAPER)
-
 func _draw() -> void:
 	if run == null:
 		return
 	var mode: String = campaign.mode if campaign != null else "practice"
-	var overlay := mode in ["draft", "defeat", "victory"]
+	var overlay := mode == "draft"
 	if overlay:
 		draw_rect(Rect2(Vector2.ZERO, size), Color("060a17de"))
 	for i in 4:
@@ -418,7 +396,7 @@ func _draw() -> void:
 		"draft":
 			_draft()
 		"victory", "defeat":
-			_summary(mode == "victory")
+			return
 		_:
 			_header()
 			_vitals()
@@ -427,9 +405,3 @@ func _draw() -> void:
 			_relics()
 			if mode == "clear":
 				_clear()
-	if suspended:
-		draw_rect(Rect2(Vector2.ZERO, size), Color("060914bd"))
-		_plate(size * 0.5, 200, 91)
-		_text(size * 0.5 - Vector2(0,39), _word("paused"), 28, PAPER, true)
-		_text(size * 0.5 + Vector2(0,10), _word("continue"), 18, GOLD)
-		_text(size * 0.5 + Vector2(0,49), _word("language"), 16, TEAL)

@@ -1,0 +1,49 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/title_screen.gd" id="1_title"]
+[ext_resource type="Texture2D" path="res://assets/sprites/firmament.png" id="2_stars"]
+[ext_resource type="Script" path="res://scripts/ui/title_orrery.gd" id="3_clock"]
+[ext_resource type="Script" path="res://scripts/ui/title_menu.gd" id="4_menu"]
+
+[sub_resource type="Environment" id="Environment_title"]
+background_mode = 3
+background_canvas_max_layer = 0
+glow_enabled = true
+glow_intensity = 0.51
+glow_strength = 0.92
+glow_blend_mode = 0
+glow_hdr_threshold = 1.18
+glow_hdr_scale = 0.96
+
+[node name="TitleScreen" type="Node"]
+script = ExtResource("1_title")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_title")
+
+[node name="Firmament" type="TextureRect" parent="."]
+z_index = -12
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_stars")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Orrery" type="Node2D" parent="."]
+script = ExtResource("3_clock")
+
+[node name="Interface" type="CanvasLayer" parent="."]
+layer = 5
+
+[node name="Face" type="Control" parent="Interface"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("4_menu")

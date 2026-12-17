@@ -265,12 +265,12 @@ func _localization() -> void:
 	_ok(lang.language == "zh", "default language")
 	var zh: Dictionary = lang.STRINGS.zh
 	var en: Dictionary = lang.STRINGS.en
-	_ok(zh.size() == en.size() and zh.has_all(en.keys()), "language parity")
+	_ok(zh.size() == en.size() and zh.has_all(en.keys()) and en.has_all(zh.keys()), "language parity")
 	for code in ["en", "zh"]:
 		lang.set_language(code)
 		for key in zh:
 			var value: String = lang.get_text(key)
-			_ok(value != key and value.length() > 0, code+" translates "+key)
+			_ok(value != key and not value.strip_edges().is_empty(), code+" translates "+key)
 			for font in [lang.serif, lang.sans]:
 				for i in value.length():
 					if not font.has_char(value.unicode_at(i)):
@@ -383,6 +383,10 @@ func _obstacles(arena) -> void:
 	var run: Run = arena.run
 	var audio := root.get_node("AudioManager")
 	_throw(run,Vector2.RIGHT)
+	for i in 9:
+		run._note(run.suns[0])
+		_ok(audio._voices[audio._next_voice - 1].stream == audio._sounds["chime_%d" % mini(7,i)],
+			"Ricochet notes ascend and hold at A5")
 	run.advance_chain(3)
 	arena.advance(STEP,Vector2.ZERO)
 	_ok(run.chain == 4 and audio._target_mix == Vector3(1,1,0), "chain x4 keeps two stems")
@@ -456,6 +460,9 @@ func _practice():
 	return arena
 
 func _run() -> void:
+	var state := root.get_node("GameState")
+	_ok(state.save_path.is_empty(), "script entry ignores player data")
+	state.use_profile("")
 	var orphans := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
 	_physics()
 	_chain_and_time()
@@ -477,9 +484,9 @@ func _run() -> void:
 				script.new().check(self,arena)
 		_ok(checks > before, module + " executed")
 		arena.free()
-	print("Live campaign · movement and weapon inputs only")
-	var won = await load("res://tests/live_campaign.gd").new().play(self)
-	_ok(won == true, "campaign completed through live play")
+	var ship = await load("res://tests/ship_checks.gd").new().check(self)
+	_ok(ship == true, "ship checks completed through live play")
+	state.use_profile("")
 	await _mixer()
 	await process_frame
 	await process_frame

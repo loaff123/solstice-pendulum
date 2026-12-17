@@ -108,6 +108,7 @@ var peak_chain := 1
 var chain_linger := 0.0
 var score := 0
 var perfects := 0
+var backstabs := 0
 var chime_index := 0
 var scale_factor: float:
 	get: return lerpf(1.0, 0.22, chrono)
@@ -388,6 +389,8 @@ func _sweep(sun: Sun, start: Vector2, end: Vector2, blocked: Node2D = null) -> v
 				_note(sun)
 	var power := damage(sun) * (1.65 if returning else 1.0)
 	for pos in encounter.sweep(start, end, Optics.BALL, power, returning, sun.next_hit, blocked):
+		if returning:
+			backstabs += 1
 		advance_chain(1)
 		_note(sun)
 		event.emit(&"crit" if returning else &"hit", pos, roundi(power))

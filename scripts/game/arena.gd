@@ -27,6 +27,8 @@ var gears: Array[Sprite2D] = []
 var bells: Array[Sprite2D] = []
 var practice := false
 var campaign := Campaign.new()
+var panel := preload("res://scripts/ui/cathedral_panel.gd").new()
+var play_seconds := 0.0
 var weapons := Armillary.new()
 var words := Inscriptions.new()
 var props := Node2D.new()
@@ -45,6 +47,10 @@ func _ready() -> void:
 	run.event.connect(_on_event)
 	$Guides.run = run
 	hud.run = run
+	$Interface.add_child(panel)
+	panel.action.connect(_panel_action)
+	Localization.language_changed.connect(hud.queue_redraw)
+	GameState.changed.connect(_settings_changed)
 	gears.append(VfxManager.sprite($Escapement, "gear_ring_outer", Vector2.ZERO, 1475, -6))
 	gears.append(VfxManager.sprite($Escapement, "gear_ring_inner", Vector2.ZERO, 1275, -5))
 	gears[0].modulate = Color(0.53, 0.54, 0.66)
@@ -284,8 +290,10 @@ func _on_event(kind: StringName, at: Vector2, amount: int) -> void:
 				_hitstop = maxf(0.055,_hitstop)
 
 func advance(dt: float, move: Vector2) -> void:
-	if suspended:
+	if suspended or campaign.mode in ["victory","defeat"]:
 		return
+	if campaign.mode == "combat":
+		play_seconds += dt
 	if _hitstop > 0.0:
 		_hitstop -= dt
 		return
@@ -316,27 +324,75 @@ func _movement() -> Vector2:
 	return Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 
 func _physics_process(delta: float) -> void:
-	if automated or suspended:
+	if automated or suspended or GameState.busy or campaign.mode in ["victory","defeat"]:
 		return
 	pointer = get_viewport().get_mouse_position()
 	run.aim_at(get_global_mouse_position())
 	advance(delta / Engine.time_scale, _movement())
 
+func _settings_changed() -> void:
+	if not GameState.shake_enabled:
+		effects.trauma = 0
+		effects.kick = Vector2.ZERO
+		camera.position = _camera_lead
+		camera.force_update_scroll()
+	hud.queue_redraw()
+
+func finish_run(won: bool) -> void:
+	var improved := GameState.record(run.score,campaign.wave,won)
+	run.aiming = false
+	run.chrono = 0
+	Engine.time_scale = 1.0
+	AudioManager.set_chrono(0)
+	AudioManager.set_music_mix(0,0)
+	panel.open("victory" if won else "defeat", {
+		"waves_cleared": campaign.cleared, "score": run.score, "peak_chain": run.peak_chain,
+		"perfects": run.perfects, "backstabs": run.backstabs, "elapsed": play_seconds,
+		"relics": run.relics.duplicate(), "new_best": improved
+	})
+
+func _panel_action(id: String) -> void:
+	match id:
+		"resume":
+			_pause()
+		"continue":
+			if campaign.mode == "victory":
+				campaign.start_wave(6)
+		"restart", "retry", "title":
+			if suspended:
+				GameState.record(run.score,campaign.wave,false)
+			if id == "title":
+				GameState.go_title()
+			else:
+				GameState.go_arena(campaign.track)
+
 func _pause() -> void:
 	suspended = not suspended
 	if suspended:
 		run.aiming = false
+		AudioManager.play_sfx("ui_click")
+		panel.open("pause")
+	else:
+		panel.close()
 	Engine.time_scale = 1.0
 	AudioManager.set_chrono(1.0 if suspended else run.chrono)
 	hud.suspended = suspended
 	hud.queue_redraw()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if automated or event.is_echo():
+	if automated or GameState.busy:
+		return
+	if panel.visible:
+		panel.handle(event)
+		return
+	if event.is_echo():
 		return
 	if event.is_action_pressed("language"):
-		Localization.toggle()
+		GameState.toggle_language()
 		hud.queue_redraw()
+		return
+	if event.is_action_pressed("pause"):
+		_pause()
 		return
 	if campaign.mode == "draft":
 		if event.is_action_pressed("aim"):
@@ -344,19 +400,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event is InputEventKey and event.pressed and event.keycode in [KEY_1,KEY_2,KEY_3]:
 			campaign.choose(event.keycode - KEY_1)
 		return
-	if campaign.mode in ["defeat", "victory"]:
-		if event.is_action_pressed("aim") or event.is_action_pressed("ui_accept"):
-			if campaign.mode == "victory":
-				campaign.start_wave(6)
-			else:
-				get_tree().reload_current_scene()
-		return
-	if campaign.mode == "clear":
-		return
-	if event.is_action_pressed("pause") or (event.is_action_pressed("aim") and hud.pause_hit(get_viewport().get_mouse_position())):
+	if event.is_action_pressed("aim") and hud.pause_hit(event.position):
 		_pause()
 		return
-	if suspended:
+	if campaign.mode == "clear":
 		return
 	run.aim_at(get_global_mouse_position())
 	if event.is_action_pressed("aim") or event.is_action_pressed("dash") or event.is_action_pressed("recall"):

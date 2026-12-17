@@ -2,7 +2,7 @@ config_version=5
 
 [application]
 config/name="Solstice Pendulum"
-run/main_scene="res://scenes/game/arena.tscn"
+run/main_scene="res://scenes/ui/title_screen.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://assets/sprites/sun_pendulum.png"
 
@@ -11,9 +11,9 @@ buses/default_bus_layout="res://default_bus_layout.tres"
 driver/mix_rate=44100
 
 [autoload]
-GameState="*res://scripts/autoload/game_state.gd"
 AudioManager="*res://scripts/autoload/audio_manager.gd"
 Localization="*res://scripts/autoload/localization.gd"
+GameState="*res://scripts/autoload/game_state.gd"
 VfxManager="*res://scripts/autoload/vfx_manager.gd"
 
 [display]

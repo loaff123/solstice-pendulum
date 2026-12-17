@@ -54,3 +54,6 @@
   - 860/860 headless assertions passing (including full input-driven Waves 1–5 live playtest + Endless Waves 6–12 + all 9 relics).
   - Cathedral-framed Relic Draft UI (`reliquary.gd`), Belfry Golem curved shield ricochet optics, and Grand Horologist Phase 2 Fractured Dial look extraordinary.
   - Mandatory M3 polish ticket: clamp stacked additive HDR bloom glare on 9-relic orb clusters and Boss Exposed Core so ornate details never wash out to solid white.
+- **QA Gate 3 (`m3_title_zh.png`, `m3_title_en.png`, `m3_settings_en.png`, `m3_combat_hud.png`, `m3_chrono_aim.png`, `m3_recall_chime.png`, `m3_relic_draft.png`, `m3_boss_battle.png`, `m3_pause_menu.png`, `m3_pause_en.png`, `m3_victory_screen.png`, `m3_victory_en.png`, `m3_defeat_zh.png`)**:
+  - 1,005/1,005 headless assertions passed; 16-frame Vulkan capture passed; standalone `build/SolsticePendulum.exe` (144 MB) smoke launch passed (`exit 0`).
+  - Gate 2 HDR bloom glare ticket cleanly resolved (Boss rose-window core and 9-relic clusters stay sharp and legible). All ZH/EN screens pass typography, contrast, and layout checks with zero defects.

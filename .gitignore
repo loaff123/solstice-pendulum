@@ -6,7 +6,8 @@
 *.translation
 export_presets.cfg.bak
 
-# Builds & QA temp captures (keep final build separately if desired)
+# Builds & QA temp captures (keep standalone EXE on disk outside git)
+build/
 qa_screenshots/
 *.log
 __pycache__/

@@ -55,10 +55,12 @@ func _inputs(arena) -> Vector2:
 		dashes += 1
 	return steering.normalized()
 
-func play(suite) -> bool:
-	var arena = load("res://scenes/game/arena.tscn").instantiate()
-	arena.automated = true
-	suite.root.add_child(arena)
+func play(suite, host = null) -> bool:
+	var arena = host
+	if host == null:
+		arena = load("res://scenes/game/arena.tscn").instantiate()
+		arena.automated = true
+		suite.root.add_child(arena)
 	var campaign = arena.campaign
 	var run: Run = arena.run
 	var won := false
@@ -71,7 +73,12 @@ func play(suite) -> bool:
 		if campaign.mode == "draft":
 			for id in PRIORITIES:
 				if id in campaign.choices:
-					campaign.choose(campaign.choices.find(id))
+					var key := InputEventKey.new()
+					key.keycode = KEY_1 + campaign.choices.find(id)
+					key.pressed = true
+					arena.automated = false
+					arena._unhandled_input(key)
+					arena.automated = true
 					break
 		if campaign.mode in ["victory","defeat"]:
 			won = campaign.mode == "victory"
@@ -84,5 +91,6 @@ func play(suite) -> bool:
 		[campaign.mode,run.age,shots,run.perfects,dashes,run.score])
 	suite._ok(arena.hud.learned.size() == 4, "Wave 1 tutorials completed in play")
 	suite._ok(shots > 10 and run.perfects > 3 and run.peak_chain >= 3, "live combat chains and catches")
-	arena.free()
+	if host == null:
+		arena.free()
 	return won

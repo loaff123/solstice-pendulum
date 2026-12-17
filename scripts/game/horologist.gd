@@ -229,9 +229,9 @@ func _present() -> void:
 	_heart.scale = Vector2.ONE * (125.0 + 3.5 * pulse) / 256.0
 	_heart.material.set_shader_parameter("flash_amount", _flash * 0.68)
 	_heart.material.set_shader_parameter("tint_color", tint)
-	_heart.material.set_shader_parameter("tint_amount", 0.44 if open or phase == 2 else 0.0)
+	_heart.material.set_shader_parameter("tint_amount", 0.17 if open else (0.28 if phase == 2 else 0.0))
 	_halo.modulate = Color(SUN if open or phase == 1 else EMBER,
-		0.51 + 0.37 * break_glow if open else 0.18 + 0.10 * pulse)
+		0.32 + 0.21 * break_glow if open else 0.18 + 0.10 * pulse)
 	# Draw the shields back into the axle on break, leaving the lanes clear.
 	var deployed := maxf(0.0, 1.0 - (BREAK_TIME - exposed) * 7.0) if open else 1.0
 	for i in 2:

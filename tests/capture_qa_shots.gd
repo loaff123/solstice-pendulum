@@ -7,6 +7,7 @@ var arena
 var run: Run
 var failed := false
 var saved: Array[String] = []
+var state
 
 func _initialize() -> void:
 	_capture.call_deferred()
@@ -19,6 +20,9 @@ func _require(ok: bool, context: String) -> void:
 	if not ok:
 		push_error("QA capture: " + context)
 		failed = true
+
+func _ok(ok: bool, context: String) -> void:
+	_require(ok,context)
 
 func _save(id: String) -> void:
 	# Material changes, canvas draws and the viewport copy must all complete.
@@ -39,6 +43,9 @@ func _save(id: String) -> void:
 	var path := DIR + id + ".png"
 	_require(frame.save_png(path) == OK, "cannot write " + path)
 	saved.append(id)
+	if run == null:
+		print("CAPTURE ",id,"  ",frame.get_size())
+		return
 	print("CAPTURE ", id, "  ", frame.get_size(), "  time=", snappedf(run.age,0.001),
 		"  chain=", run.chain, "  score=", run.score)
 
@@ -49,13 +56,16 @@ func _capture() -> void:
 		return
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DIR))
 	root.size = Vector2i(1280,720)
+	state = root.get_node("GameState")
+	state.use_profile("")
+	var extended := "--extended" in OS.get_cmdline_user_args()
+	await _titles(extended)
 	arena = load("res://scenes/game/arena.tscn").instantiate()
 	arena.automated = true
 	arena.practice = true
 	root.add_child(arena)
 	run = arena.run
 	var lang := root.get_node("Localization")
-	var extended := "--extended" in OS.get_cmdline_user_args()
 	_step(329)
 	await _save("m1_arena_idle")
 	if extended:
@@ -104,16 +114,38 @@ func _capture() -> void:
 	await process_frame
 	await process_frame
 	await _m2(extended, lang)
-	if extended:
-		await _flank()
+	await _flank(extended)
+	await _play_to_victory(extended)
 	for id in ["m1_arena_idle","m1_chrono_aim","m1_recall_chime","m2_combat_golem_shield",
-			"m2_relic_draft","m2_boss_phase1","m2_boss_phase2"]:
+			"m2_relic_draft","m2_boss_phase1","m2_boss_phase2","m3_title_zh","m3_title_en",
+			"m3_combat_hud","m3_chrono_aim","m3_recall_chime","m3_relic_draft","m3_boss_battle",
+			"m3_pause_menu","m3_victory_screen"]:
 		_require(id in saved, "missing frame " + id)
 	arena.queue_free()
 	await process_frame
 	await process_frame
-	print("FAIL capture" if failed else "PASS rendered M1 + M2 sequences")
+	print("FAIL capture" if failed else "PASS rendered M1 + M2 + M3 sequences, %d frames" % saved.size())
 	quit(1 if failed else 0)
+
+func _titles(extended: bool) -> void:
+	# A separate, in-memory record demonstrates the loaded plaque.
+	state.record(74100, 6, true)
+	var title = load("res://scenes/ui/title_screen.tscn").instantiate()
+	title.automated = true
+	root.add_child(title)
+	title.set_process_unhandled_input(false)
+	title.advance(1.6)
+	await _save("m3_title_zh")
+	state.toggle_language()
+	title.advance(0.65)
+	await _save("m3_title_en")
+	if extended:
+		title.open_settings()
+		await _save("m3_settings_en")
+	title.queue_free()
+	await process_frame
+	await process_frame
+	state.use_profile("")
 
 func _m2(extended: bool, lang: Node) -> void:
 	arena = load("res://scenes/game/arena.tscn").instantiate()
@@ -140,6 +172,17 @@ func _m2(extended: bool, lang: Node) -> void:
 	_step(42)
 	_require(guard.hp == 115 and run.chain >= 3 and run.heading.x > 0, "Mote pierce and free shield bank")
 	await _save("m2_combat_golem_shield")
+	await _save("m3_combat_hud")
+	arena._pause()
+	state.set_volume("master_volume",0.85)
+	state.set_volume("bgm_volume",0.65)
+	state.set_volume("sfx_volume",0.90)
+	await _save("m3_pause_menu")
+	if extended:
+		state.toggle_language()
+		await _save("m3_pause_en")
+		state.toggle_language()
+	arena._pause()
 	run.recall()
 	_step(27)
 	run.try_catch()
@@ -147,6 +190,10 @@ func _m2(extended: bool, lang: Node) -> void:
 	run.aim_at(guard.position)
 	run.begin_aim()
 	_step(18)
+	var banks := run.preview()
+	_require(is_equal_approx(Engine.time_scale,0.22) and absf(banks[1].distance_to(guard.position)-57)<0.01
+		and absf(banks[2].distance_to(run.bells[1])-43)<0.01,"live mirror to Sanctuary Bell")
+	await _save("m3_chrono_aim")
 	if extended:
 		await _save("m2_guard_aim")
 	campaign.packs.clear()
@@ -158,6 +205,7 @@ func _m2(extended: bool, lang: Node) -> void:
 	_step(24)
 	_require(campaign.mode == "draft" and campaign.choices.size() == 3, "postcombat draft")
 	await _save("m2_relic_draft")
+	await _save("m3_relic_draft")
 	if extended:
 		lang.set_language("en")
 		arena.hud.queue_redraw()
@@ -199,17 +247,22 @@ func _m2(extended: bool, lang: Node) -> void:
 	_step(48)
 	_require(boss.phase == 2 and boss.state == &"sweep" and campaign._living(false) == 3, "fractured twin sweep and reinforcements")
 	await _save("m2_boss_phase2")
+	for id in Run.RELICS:
+		run.acquire(id)
+	run.aim_at(run.bells[1])
+	run.begin_aim()
+	run.launch()
+	_step(39)
 	if extended:
-		for id in Run.RELICS:
-			run.acquire(id)
-		run.aim_at(run.bells[1])
-		run.begin_aim()
-		run.launch()
-		_step(39)
 		await _save("m2_all_relics")
-		run.recall()
-		_step(11)
+	run.recall()
+	_step(11)
+	if extended:
 		await _save("m2_cross_cleave")
+	_step(8)
+	_require(boss.exposed > 0 and run.relics.size() == 9,"nine relics and exposed eye")
+	await _save("m3_boss_battle")
+	if extended:
 		for i in 460:
 			if boss.state == &"pulse" and boss.pulse_radius >= 261:
 				break
@@ -223,7 +276,7 @@ func _m2(extended: bool, lang: Node) -> void:
 		_step(201)
 		await _save("m2_hand")
 
-func _flank() -> void:
+func _flank(extended: bool) -> void:
 	arena.queue_free()
 	await process_frame
 	await process_frame
@@ -248,4 +301,38 @@ func _flank() -> void:
 	run.recall()
 	_step(37)
 	_require(guard.stun > 0 and guard.hp < 80, "Snap Recall broke the Golem stance")
-	await _save("m2_backstab")
+	if extended:
+		await _save("m2_backstab")
+	for i in 24:
+		if run.catch_left > 0:
+			break
+		_step(1)
+	_require(run.try_catch(),"catch after Golem backstab")
+	_step(19)
+	await _save("m3_recall_chime")
+
+func _play_to_victory(extended: bool) -> void:
+	arena.queue_free()
+	await process_frame
+	await process_frame
+	state.use_profile("")
+	arena = load("res://scenes/game/arena.tscn").instantiate()
+	arena.automated = true
+	root.add_child(arena)
+	run = arena.run
+	var won = await load("res://tests/live_campaign.gd").new().play(self,arena)
+	_require(won and arena.panel.visible and arena.panel.stats.new_best, "full campaign victory")
+	await _save("m3_victory_screen")
+	if extended:
+		state.toggle_language()
+		await _save("m3_victory_en")
+		arena._panel_action("continue")
+		_step(166)
+		run.hp = 1
+		run.aegis = false
+		run.invulnerable = 0
+		run.hurt()
+		_step(14)
+		await _save("m3_defeat_en")
+		state.toggle_language()
+		await _save("m3_defeat_zh")

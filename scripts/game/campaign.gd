@@ -11,6 +11,7 @@ const PACKS := [
 var arena
 var run: Run
 var wave := 1
+var cleared := 0
 var mode := "practice"
 var track := false
 var boss
@@ -35,11 +36,15 @@ func setup(host, practice: bool) -> void:
 	if not host.automated:
 		_rng.randomize()
 	if not practice:
-		start_wave(1)
+		start_wave(6 if GameState.start_endless else 1)
 
 func _mode(id: String) -> void:
 	mode = id
 	elapsed = 0.0
+	if id in ["victory","defeat"]:
+		arena.finish_run(id == "victory")
+	elif id == "combat":
+		arena.panel.close()
 	queue_redraw()
 	arena.hud.queue_redraw()
 
@@ -206,6 +211,7 @@ func finish_boss() -> void:
 	_boss_fallen = true
 
 func _clear() -> void:
+	cleared += 1
 	clear_actors()
 	_mode("clear")
 	run.reset_weapons()

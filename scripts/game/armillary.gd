@@ -11,7 +11,7 @@ var sigils: Array[Sprite2D] = []
 func _sync_sun(i: int, sun: Run.Sun, t: float) -> void:
 	if orbs.size() <= i:
 		lines.append(VfxManager.tether(self))
-		lights.append(VfxManager.glow(self,sun.ball,126,Color(1.29,0.84,0.20,0.55),3))
+		lights.append(VfxManager.glow(self,sun.ball,126,Color(1.29,0.84,0.20,0.38),0))
 		orbs.append(VfxManager.sprite(self,"sun_pendulum",sun.ball,42,7))
 	var returning := sun.state == Run.State.RECALLING
 	var energized := sun.charged or run.solar_left > 0.0
@@ -22,7 +22,7 @@ func _sync_sun(i: int, sun: Run.Sun, t: float) -> void:
 	disk.position = sun.ball
 	disk.rotation = t * 1.75
 	disk.z_index = 5 if orbit and not run.aiming and sun.ball.y < run.player.y else 7
-	disk.modulate = Color(power, power, 1.0)
+	disk.modulate = Color(minf(1.18,power), minf(1.13,power), 1.0)
 	lights[i].position = sun.ball
 	lights[i].scale = Vector2.ONE * power * (0.74 if orbit else 1.04)
 	var span := sun.ball.distance_to(run.player)
@@ -41,7 +41,7 @@ func sync() -> void:
 	for i in maxi(echo_sprites.size(),run.echoes.size()):
 		if i >= echo_sprites.size():
 			var disk := VfxManager.sprite(self,"echo_pendulum",Vector2.ZERO,39,7)
-			VfxManager.glow(disk,Vector2.ZERO,231,Color(0.3,1.36,1.19,0.45),-1)
+			VfxManager.glow(disk,Vector2.ZERO,207,Color(0.3,1.36,1.19,0.34),-7)
 			echo_sprites.append(disk)
 		echo_sprites[i].visible = i < run.echoes.size()
 		if echo_sprites[i].visible:
@@ -50,7 +50,7 @@ func sync() -> void:
 	for i in maxi(sigils.size(),run.mines.size()):
 		if i >= sigils.size():
 			var mine := VfxManager.sprite(self,"vesper_mine",Vector2.ZERO,37,1)
-			VfxManager.glow(mine, Vector2.ZERO, 136, Color(1.4,0.68,0.15,0.4),-1)
+			VfxManager.glow(mine, Vector2.ZERO, 136, Color(1.4,0.68,0.15,0.27),-1)
 			sigils.append(mine)
 		sigils[i].visible = i < run.mines.size()
 		if sigils[i].visible:
