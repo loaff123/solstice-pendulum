@@ -20,9 +20,9 @@ func pulse(at: Vector2, radius: float, tint: Color, seconds: float) -> void:
 
 func ghost(at: Vector2) -> void:
 	var sprite := VfxManager.sprite(self, "player_bellbearer", at, 85, 3)
-	sprite.modulate = Color(1.4, 0.39, 0.29, 0.68)
+	sprite.modulate = Color(1.24, 0.68, 0.40, 0.42)
 	add_effect(sprite, &"ghost", 0.32)
-	add_effect(VfxManager.glow(self, at, 100, Color(1.3, 0.36, 0.11, 0.64), 2), &"glow", 0.23)
+	add_effect(VfxManager.glow(self, at, 96, Color(1.28, 0.48, 0.13, 0.40), 2), &"glow", 0.23)
 
 func burst(at: Vector2, count: int, tint: Color, extent: float) -> void:
 	for i in count:

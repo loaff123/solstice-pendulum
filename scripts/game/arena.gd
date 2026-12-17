@@ -2,6 +2,13 @@ extends Node2D
 
 const Run := preload("res://scripts/game/pendulum_run.gd")
 const Effects := preload("res://scripts/game/effects.gd")
+const Enemy := preload("res://scripts/game/enemy.gd")
+const Crescent := preload("res://scripts/game/crescent.gd")
+const Horologist := preload("res://scripts/game/horologist.gd")
+const Campaign := preload("res://scripts/game/campaign.gd")
+const Armillary := preload("res://scripts/game/armillary.gd")
+const Inscriptions := preload("res://scripts/game/inscriptions.gd")
+const Essence := preload("res://scripts/game/essence.gd")
 const BASE_ZOOM := 0.63
 const SOUNDS := {
 	&"launch": "launch", &"recall": "recall_zip", &"bell": "bell_sanctuary",
@@ -18,14 +25,18 @@ var automated := false
 var suspended := false
 var gears: Array[Sprite2D] = []
 var bells: Array[Sprite2D] = []
-var sun: Sprite2D
+var practice := false
+var campaign := Campaign.new()
+var weapons := Armillary.new()
+var words := Inscriptions.new()
+var props := Node2D.new()
+var dial: Sprite2D
+var fracture := 0.0
+var pointer := Vector2(-200,-200)
 var mantle: Sprite2D
-var light: Sprite2D
 var shade: Sprite2D
-var tether: Line2D
 var ribbon: Line2D
 var trim: Line2D
-var recall_origin := Vector2.ZERO
 var _hitstop := 0.0
 var _camera_lead := Vector2.ZERO
 
@@ -38,24 +49,105 @@ func _ready() -> void:
 	gears.append(VfxManager.sprite($Escapement, "gear_ring_inner", Vector2.ZERO, 1275, -5))
 	gears[0].modulate = Color(0.53, 0.54, 0.66)
 	gears[1].modulate = Color(0.72, 0.71, 0.78)
-	VfxManager.sprite($Escapement, "arena_floor_dial", Vector2.ZERO, 1024, -4)
-	for at in run.bells:
-		VfxManager.glow(self, at, 180, Color(0.14, 0.87, 0.86, 0.38), -2)
-		var bell := VfxManager.sprite(self, "sanctuary_bell", at, 89, 1)
-		bell.material = VfxManager.make_material(VfxManager.FLASH)
-		bells.append(bell)
-	tether = VfxManager.tether(self)
+	dial = VfxManager.sprite($Escapement, "arena_floor_dial", Vector2.ZERO, 1024, -4)
+	add_child(props)
+	add_child(campaign)
+	add_child(words)
+	add_child(weapons)
+	weapons.run = run
+	hud.campaign = campaign
 	shade = VfxManager.sprite(self, "particle_soft_glow", run.player, 147, -1)
 	shade.modulate = Color(0, 0, 0, 0.92)
 	ribbon = _silk(Color("b5253b"), 16.0)
 	trim = _silk(Color("ff7058"), 2.5)
 	mantle = VfxManager.sprite(self, "player_bellbearer", run.player, 85, 6)
 	mantle.material = VfxManager.make_material(VfxManager.FLASH)
-	light = VfxManager.glow(self, run.ball, 126, Color(1.29, 0.84, 0.20, 0.55), 3)
-	sun = VfxManager.sprite(self, "sun_pendulum", run.ball, 42, 7)
+	campaign.setup(self,practice)
+	if practice:
+		rebuild_props()
 	AudioManager.start_music()
-	AudioManager.set_music_mix(1.0, 0.0)
 	_sync(0.0)
+
+func reset_camera() -> void:
+	fracture = 0.0
+	_camera_lead = Vector2.ZERO
+	for i in ribbon.get_point_count():
+		ribbon.set_point_position(i,run.player+Vector2(-5.5*i,2.0*i))
+	_sync(0.0)
+
+func rebuild_props() -> void:
+	for child in props.get_children():
+		child.hide()
+		child.queue_free()
+	bells.clear()
+	for at in run.bells:
+		VfxManager.glow(props, at, 180, Color(0.14, 0.87, 0.86, 0.38), -2)
+		var bell := VfxManager.sprite(props, "sanctuary_bell", at, 89, 1)
+		bell.material = VfxManager.make_material(VfxManager.FLASH)
+		bells.append(bell)
+	for at in run.pillars:
+		var shadow := VfxManager.sprite(props, "particle_soft_glow", at+Vector2(0,12), 161, -1)
+		shadow.modulate = Color(0,0,0,0.95)
+		VfxManager.sprite(props,"pillar_obsidian",at,82,1)
+
+func spawn_enemy(kind: String, at: Vector2, level := 1.0) -> Node2D:
+	var foe := Enemy.new()
+	add_child(foe)
+	foe.position = at
+	foe.setup(self,kind,level)
+	return foe
+
+func shoot(at: Vector2, direction: Vector2) -> Node2D:
+	var orb := Crescent.new()
+	add_child(orb)
+	orb.position = at
+	orb.setup(self,direction)
+	return orb
+
+func spawn_boss(level := 1.0) -> Node2D:
+	var boss := Horologist.new()
+	add_child(boss)
+	boss.setup(self,level)
+	campaign.boss = boss
+	run.core_blocked = true
+	return boss
+
+func damage_text(at: Vector2, damage: float, crit: bool) -> void:
+	words.add(at,roundi(damage),"crit" if crit else "")
+	if crit:
+		_hitstop = maxf(0.055, _hitstop)
+
+func slain(foe: Node2D) -> void:
+	var final_blow: bool = foe.kind == "boss"
+	run.score += (2000 if final_blow else 75) * run.chain
+	AudioManager.play_sfx("enemy_shatter")
+	effects.burst(foe.position, 58 if final_blow else 21, Color("ff7355"), 173 if final_blow else 79)
+	_hitstop = maxf(_hitstop, 0.035)
+	if final_blow:
+		campaign.finish_boss()
+		run.core_blocked = false
+	else:
+		var jewel := Essence.new()
+		jewel.position = foe.position
+		add_child(jewel)
+
+func boss_event(id: String) -> void:
+	match id:
+		"exposed":
+			words.add(Vector2.ZERO,0,"armor_break")
+			_hitstop = maxf(_hitstop,0.055)
+			AudioManager.play_sfx("shield_clang")
+			effects.pulse(Vector2.ZERO,161,Color("ffe07d"),0.65)
+		"fracture":
+			_hitstop = 0.075
+			fracture = 0.8
+			AudioManager.play_sfx("boss_phase")
+			effects.kick_camera(Vector2.DOWN,1.0)
+			effects.pulse(Vector2.ZERO,433,Color("ff6951"),0.74)
+			for tint in [Color("ff4455"), VfxManager.GOLD, VfxManager.TEAL]:
+				effects.burst(Vector2.ZERO,42,tint,304)
+		"adds":
+			campaign.reinforcements()
 
 func _silk(tint: Color, width: float) -> Line2D:
 	var line := Line2D.new()
@@ -86,8 +178,15 @@ func _flow(dt: float) -> void:
 
 func _sync(dt: float) -> void:
 	var t := run.clock
-	var returning := run.state == Run.State.RECALLING
-	var energized := run.charged or run.solar_left > 0.0
+	var fractured: bool = is_instance_valid(campaign.boss) and campaign.boss.phase == 2
+	$Guides.fractured = fractured
+	dial.modulate = Color(1.27,0.68,0.75) if fractured else Color.WHITE
+	gears[1].modulate = Color(1.16,0.52,0.43) if fractured else Color(0.72,0.71,0.78)
+	if campaign.mode == "combat":
+		props.scale = Vector2.ONE * lerpf(0.94,1.0,smoothstep(0.0,0.48,campaign.elapsed))
+		props.modulate.a = smoothstep(0.0,0.38,campaign.elapsed)
+	elif campaign.mode == "clear":
+		props.modulate.a = 1.0 - smoothstep(0.15,1.0,campaign.elapsed)
 	gears[0].rotation = t * 0.018
 	gears[1].rotation = -t * 0.028
 	for i in bells.size():
@@ -100,23 +199,10 @@ func _sync(dt: float) -> void:
 	mantle.material.set_shader_parameter("flash_amount", 0.5 if run.invulnerable > 0.22 and sin(t * 53.0) > 0 else 0.0)
 	shade.position = run.player + Vector2(0, 23)
 	_flow(dt)
-	sun.position = run.ball
-	sun.rotation = t * 1.75
-	var orbit := run.state == Run.State.ORBITING
-	sun.z_index = 5 if orbit and not run.aiming and run.ball.y < run.player.y else 7
-	var power := 1.13 + 0.12 * sin(9 * t) + (0.35 if energized or returning else 0.0)
-	sun.modulate = Color(power, power, 1.0)
-	light.position = run.ball
-	light.scale = Vector2.ONE * power * (0.74 if orbit else 1.04)
-	var span := run.ball.distance_to(run.player)
-	tether.visible = span > 0.1
-	tether.width = 12.0 if orbit else 21.0
-	tether.points = PackedVector2Array([run.player, run.ball])
-	tether.material.set_shader_parameter("clock", -t if returning else t)
-	tether.material.set_shader_parameter("span", span)
-	tether.material.set_shader_parameter("energy_boost", 1.0 if returning or energized else 0.1)
-	if returning or run.state == Run.State.FLYING:
-		effects.trail(run.ball, run.heading, dt, energized or returning)
+	weapons.sync()
+	for sun in run.suns:
+		if dt > 0 and sun.state in [Run.State.FLYING, Run.State.RECALLING]:
+			effects.trail(sun.ball, sun.heading, dt, sun.charged or sun.state == Run.State.RECALLING)
 	var lead := run.player * 0.027 + (run.ball - run.player).limit_length(400.0) * 0.009
 	if run.aiming:
 		lead += run.aim * 6.0
@@ -128,36 +214,58 @@ func _sync(dt: float) -> void:
 	chrono.material.set_shader_parameter("intensity", run.chrono)
 	chrono.material.set_shader_parameter("clock", run.age)
 	AudioManager.set_chrono(run.chrono)
-	AudioManager.set_music_mix(1.0, 1.0 if run.chain >= 5 else 0.0)
+	var active := campaign.mode in ["combat","practice"]
+	var boss_gain := 1.0 if run.chain >= 5 else 0.0
+	if campaign.boss_wave:
+		boss_gain = 1.0 if fractured else 0.67
+	AudioManager.set_music_mix(1.0 if active else 0.0, boss_gain if active else 0.0)
+	hud.update_hover(pointer)
 	$Guides.queue_redraw()
 	hud.queue_redraw()
 
 func _on_event(kind: StringName, at: Vector2, amount: int) -> void:
+	if campaign.wave == 1 and campaign.mode == "combat":
+		match kind:
+			&"launch": hud.learn("launch")
+			&"dash": hud.learn("evade")
+			&"recall": hud.learn("recall")
 	if SOUNDS.has(kind):
 		AudioManager.play_sfx(SOUNDS[kind])
 	match kind:
 		&"launch":
 			effects.burst(at, 15, VfxManager.GOLD, 62)
-			effects.kick_camera(-run.heading, 0.33)
+			effects.kick_camera(-run.aim, 0.33)
 		&"note":
 			AudioManager.play_sfx("chime_%d" % amount)
 		&"bounce", &"anchor":
 			effects.burst(at, 20, VfxManager.GOLD, 82)
+		&"clang":
+			AudioManager.play_sfx("shield_clang")
+			effects.kick_camera(run.player.direction_to(at),0.36)
+			effects.burst(at,12,VfxManager.TEAL,96)
+		&"split":
+			effects.burst(at,12,VfxManager.TEAL,73)
+		&"mine":
+			effects.burst(at,17,VfxManager.GOLD,108)
+			effects.pulse(at,102,Color("ffaf3b"),0.34)
+			AudioManager.play_sfx("backstab_crit",-8)
 		&"bell":
+			if is_instance_valid(campaign.boss):
+				campaign.boss.ring_bell(amount)
 			effects.pulse(at, 135, Color("7bf2e3"), 0.66)
 			effects.burst(at, 35, VfxManager.TEAL, 135)
 		&"recall":
-			recall_origin = at
 			effects.burst(at, 16, VfxManager.GOLD, 84)
-		&"solar":
+		&"filament":
 			# Brief negative image of the actual line swept by the returning sun.
 			var echo := VfxManager.tether(effects)
-			echo.points = PackedVector2Array([at, recall_origin])
-			echo.material.set_shader_parameter("span", at.distance_to(recall_origin))
+			echo.points = PackedVector2Array([run.player, at])
+			echo.material.set_shader_parameter("span", at.distance_to(run.player))
 			echo.material.set_shader_parameter("energy_boost", 1.0)
 			echo.material.set_shader_parameter("clock", -run.clock)
 			effects.add_effect(echo, &"filament", 0.42)
-			effects.pulse(at, 155, Color("ffbf46"), 0.62)
+		&"solar":
+			effects.pulse(at, run.solar_radius, Color("ffbf46"), 0.62)
 			effects.burst(at, 75, VfxManager.GOLD, 199)
 			effects.kick_camera(-run.heading, 0.64)
 			hud.chime_time = run.age
@@ -170,10 +278,10 @@ func _on_event(kind: StringName, at: Vector2, amount: int) -> void:
 		&"hurt", &"hit", &"crit":
 			effects.burst(at, 24, VfxManager.GOLD, 85)
 			if kind == &"hurt":
-				_hitstop = 0.045
+				_hitstop = maxf(_hitstop,0.045)
 				effects.kick_camera(-run.facing, 0.67)
 			elif kind == &"crit":
-				_hitstop = 0.055
+				_hitstop = maxf(0.055,_hitstop)
 
 func advance(dt: float, move: Vector2) -> void:
 	if suspended:
@@ -181,10 +289,27 @@ func advance(dt: float, move: Vector2) -> void:
 	if _hitstop > 0.0:
 		_hitstop -= dt
 		return
-	run.tick(dt, move)
-	Engine.time_scale = run.scale_factor
-	var world_dt := dt * run.scale_factor
+	var playing := campaign.mode in ["practice","combat"]
+	var dilation := 0.25 if fracture > 0.0 else 1.0
+	fracture = maxf(0.0,fracture-dt)
+	if playing:
+		if campaign.wave == 1 and campaign.mode == "combat" and not move.is_zero_approx():
+			hud.learn("move")
+		run.tick(dt,move,dilation)
+	else:
+		dilation = 0.3 if campaign.mode == "clear" and campaign.boss_wave else 1.0
+		run.clock += dt * dilation
+		run.age += dt
+	Engine.time_scale = run.scale_factor * dilation if playing else 1.0
+	var world_dt := dt * run.scale_factor * dilation
+	if playing:
+		for group in [&"foes",&"hostile_orbs",&"essence"]:
+			for actor in get_tree().get_nodes_in_group(group):
+				if actor.get_parent() == self and not actor.is_queued_for_deletion():
+					actor.advance(world_dt)
+	campaign.advance(dt,world_dt)
 	effects.advance(world_dt)
+	words.advance(world_dt)
 	_sync(world_dt)
 
 func _movement() -> Vector2:
@@ -193,6 +318,7 @@ func _movement() -> Vector2:
 func _physics_process(delta: float) -> void:
 	if automated or suspended:
 		return
+	pointer = get_viewport().get_mouse_position()
 	run.aim_at(get_global_mouse_position())
 	advance(delta / Engine.time_scale, _movement())
 
@@ -211,6 +337,21 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("language"):
 		Localization.toggle()
 		hud.queue_redraw()
+		return
+	if campaign.mode == "draft":
+		if event.is_action_pressed("aim"):
+			campaign.choose(hud.draft_hit(event.position))
+		elif event is InputEventKey and event.pressed and event.keycode in [KEY_1,KEY_2,KEY_3]:
+			campaign.choose(event.keycode - KEY_1)
+		return
+	if campaign.mode in ["defeat", "victory"]:
+		if event.is_action_pressed("aim") or event.is_action_pressed("ui_accept"):
+			if campaign.mode == "victory":
+				campaign.start_wave(6)
+			else:
+				get_tree().reload_current_scene()
+		return
+	if campaign.mode == "clear":
 		return
 	if event.is_action_pressed("pause") or (event.is_action_pressed("aim") and hud.pause_hit(get_viewport().get_mouse_position())):
 		_pause()

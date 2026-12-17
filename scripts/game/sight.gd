@@ -4,6 +4,7 @@ const Run := preload("res://scripts/game/pendulum_run.gd")
 const SUN := Color(2.0, 1.27, 0.32)
 const LIGHT := Color(1.63, 1.37, 0.81)
 var run: Run
+var fractured := false
 var dust := PackedVector3Array()
 
 func _ready() -> void:
@@ -26,6 +27,13 @@ func _draw() -> void:
 	if run == null:
 		return
 	var t := run.clock
+	if fractured:
+		var heat := Color(1.58,0.26,0.15,0.65 + sin(t*7.0)*0.18)
+		_halo(Vector2.ZERO,460,heat,4)
+		for i in 12:
+			var angle := i*PI/6
+			draw_arc(Vector2.ZERO,472,angle+0.04,angle+0.48,22,heat,4,true)
+			draw_arc(Vector2.ZERO,453,angle+0.06,angle+0.46,20,Color(1.5,0.7,0.2,0.65),2,true)
 	for q in dust:
 		var y := wrapf(q.y - t * (5.0 + q.z * 4.0), -620, 620)
 		var p := Vector2(q.x + 12 * sin(t + q.y), y)
@@ -41,7 +49,7 @@ func _draw() -> void:
 			var b := path[j+1]
 			var normal := a.direction_to(b)
 			var length := a.distance_to(b)
-			var f := a.distance_to(run.ball) + phase if j == 0 else phase
+			var f := a.distance_to(run.suns[run.aim_index].ball) + phase if j == 0 else phase
 			while f < length:
 				var point := a + normal * f
 				var strength := (1.0 - f / length) if j == 2 else 1.0
@@ -55,9 +63,10 @@ func _draw() -> void:
 	elif run.catch_left > 0.0:
 		_marker(run.player, lerpf(34.0, 80.0, run.catch_left / Run.CATCH_TIME), SUN)
 		_halo(run.player, 64.0, Color(LIGHT, 0.7), 1.4)
-	elif run.state == Run.State.ANCHORED:
-		_marker(run.ball, 31 + sin(t * 7) * 3, SUN)
-		draw_arc(run.ball, 39.0, -PI/2, -PI/2 + TAU * run.anchor_time / 3.2, 60, LIGHT, 3.0, true)
 	elif run.state == Run.State.ORBITING:
 		draw_arc(run.player, 34.0, t * 2.5 - 4.1, t * 2.5, 48,
 			Color(SUN, 0.86 if run.solar_left > 0.0 else 0.46), 1.6, true)
+	for sun in run.suns:
+		if sun.state == Run.State.ANCHORED:
+			_marker(sun.ball, 31 + sin(t * 7) * 3, SUN)
+			draw_arc(sun.ball, 39.0, -PI/2, -PI/2 + TAU * sun.anchor_time / 3.2, 60, LIGHT, 3.0, true)

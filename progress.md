@@ -31,10 +31,22 @@
 
 ### Phase 3: Milestone 2 — Enemy Roster, 5 Waves, Grand Horologist Boss & 9 Relics
 
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-18 00:14+11:00
 - Actions taken:
-  - Committing approved Milestone 1 baseline and resuming persistent GPT-6.3-Astra session for Milestone 2.
+  - Resumed persistent GPT-6.3-Astra session (`01a2840d-2a8a-7603-9aef-b9bb7a83702e`, `ultra`) for Milestone 2.
+  - Executed independent QA Gate 2 audit (`docs/QA_REVIEW_M2.md`): 860/860 headless assertions passed, re-ran Vulkan screenshot capture cleanly, visually audited 10 combat/relic/boss screenshots and audited key GDScript modules (`horologist.gd`, `armillary.gd`, `inscriptions.gd`, `reliquary.gd`).
+  - Approved Milestone 2 with one mandatory HDR bloom highlight-clamp polish ticket carried into Milestone 3.
+- Files created/modified:
+  - Astra delivered `enemy.gd`, `horologist.gd`, `campaign.gd`, `armillary.gd`, `crescent.gd`, `essence.gd`, `inscriptions.gd`, `reliquary.gd`, expanded tests, and updated `docs/DELIVERY_LOG.md`.
+  - Producer wrote `docs/QA_REVIEW_M2.md`.
+
+### Phase 4: Milestone 3 — Full Bilingual UI, Game Feel Juice, Adaptive Audio, Polish & Windows Export
+
+- **Status:** in_progress
+- **Started:** 2026-12-18 00:40+11:00
+- Actions taken:
+  - Committing approved Milestone 2 baseline and dispatching Milestone 3 + Windows export to persistent GPT-6.3-Astra session.
 
 ## Test Results
 

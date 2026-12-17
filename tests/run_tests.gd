@@ -279,6 +279,7 @@ func _localization() -> void:
 
 func _input_and_scene() -> void:
 	var arena = load("res://scenes/game/arena.tscn").instantiate()
+	arena.practice = true
 	root.add_child(arena)
 	var run: Run = arena.run
 	var audio := root.get_node("AudioManager")
@@ -378,7 +379,84 @@ func _mixer() -> void:
 		AudioServer.remove_bus_effect(bus, AudioServer.get_bus_effect_count(bus)-1)
 	audio.stop_all()
 
+func _obstacles(arena) -> void:
+	var run: Run = arena.run
+	var audio := root.get_node("AudioManager")
+	_throw(run,Vector2.RIGHT)
+	run.advance_chain(3)
+	arena.advance(STEP,Vector2.ZERO)
+	_ok(run.chain == 4 and audio._target_mix == Vector3(1,1,0), "chain x4 keeps two stems")
+	run.advance_chain(1)
+	arena.advance(STEP,Vector2.ZERO)
+	_ok(run.chain == 5 and audio._target_mix == Vector3.ONE, "chain x5 surges to boss intensity")
+	run.reset_weapons()
+	run.player = Vector2.ZERO
+	run.pillars = PackedVector2Array([Vector2(160,0)])
+	_steps(run,105,Vector2.RIGHT)
+	_ok(run.player.is_equal_approx(Vector2(111,0)), "pillar radius 33 plus player 16")
+	run.dash(Vector2.RIGHT)
+	_steps(run,21)
+	_ok(run.player.is_equal_approx(Vector2(111,0)), "dash cannot tunnel through pillar")
+	run.velocity = Vector2.ZERO
+	for degrees in [-16,-8,0,8,16]:
+		run.reset_weapons()
+		run.player = Vector2.ZERO
+		var dir := Vector2.from_angle(deg_to_rad(degrees))
+		run.aim_at(dir*300)
+		run.begin_aim()
+		var path := run.preview()
+		_ok(absf(path[1].distance_to(run.pillars[0])-47.0)<0.001, "pillar preview radius")
+		var banks := PackedVector2Array()
+		var record := func(kind: StringName, at: Vector2, _amount: int) -> void:
+			if kind == &"bounce":
+				banks.append(at)
+		run.event.connect(record)
+		run.launch()
+		_steps(run,120)
+		run.event.disconnect(record)
+		_ok(banks.size() >= 2 and banks[0].distance_to(path[1]) < 0.002 and banks[1].distance_to(path[2]) < 0.002,
+			"both pillar-path reflections agree at %d degrees" % degrees)
+	run.pillars.clear()
+	run.reset_weapons()
+	run.player = Vector2.ZERO
+	var mote = arena.spawn_enemy("mote",Vector2(178,0))
+	_throw(run,Vector2.RIGHT)
+	_steps(run,24)
+	var essence = get_first_node_in_group(&"essence")
+	_ok(mote.dead and essence != null and not essence.attracted, "shatter leaves a score fragment")
+	var initial_score := run.score
+	run.recall()
+	_steps(run,12)
+	_ok(essence.attracted, "Snap Recall magnetizes the score fragment")
+	for i in 55:
+		arena.advance(STEP,Vector2.ZERO)
+	_ok(run.score == initial_score + 10 and essence.is_queued_for_deletion(), "one fragment collected exactly once")
+	for actor in ["golem", "boss"]:
+		run.reset_weapons()
+		run.player = Vector2(39 if actor == "golem" else 70,0)
+		var mirror = arena.spawn_enemy("golem", Vector2.ZERO) if actor == "golem" else arena.spawn_boss()
+		mirror.facing = Vector2.RIGHT
+		var hp: float = mirror.hp
+		run.aim_at(Vector2.ZERO)
+		run.begin_aim()
+		var path := run.preview()
+		run.launch()
+		_steps(run,11)
+		_ok(path[1] == run.player and path[2].is_equal_approx(Vector2(446,0)) and run.heading.x > 0.99,
+			"inside %s shield the preview and launch agree" % actor)
+		_ok(run.chain == 2 and run.bounces == 4 and hp == mirror.hp, "point-blank %s shield, no body damage" % actor)
+		mirror.free()
+	print("Obsidian Pillars · movement and casts · point-blank mirrors")
+
+func _practice():
+	var arena = load("res://scenes/game/arena.tscn").instantiate()
+	arena.automated = true
+	arena.practice = true
+	root.add_child(arena)
+	return arena
+
 func _run() -> void:
+	var orphans := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
 	_physics()
 	_chain_and_time()
 	_movement()
@@ -386,8 +464,25 @@ func _run() -> void:
 	_sweep_and_catch()
 	_localization()
 	_input_and_scene()
+	var test_scene = _practice()
+	_obstacles(test_scene)
+	test_scene.free()
+	for module in ["enemy_checks","boss_checks","relic_checks","campaign_checks"]:
+		var arena = _practice()
+		var before := checks
+		var path := "res://tests/%s.gd" % module
+		if ResourceLoader.exists(path):
+			var script = load(path)
+			if script != null and script.can_instantiate():
+				script.new().check(self,arena)
+		_ok(checks > before, module + " executed")
+		arena.free()
+	print("Live campaign · movement and weapon inputs only")
+	var won = await load("res://tests/live_campaign.gd").new().play(self)
+	_ok(won == true, "campaign completed through live play")
 	await _mixer()
 	await process_frame
 	await process_frame
+	_ok(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT) == orphans, "no leaked orphan nodes")
 	print("PASS" if failures == 0 else "FAIL", " · ", checks, " assertions, ", failures, " failures")
 	quit(0 if failures == 0 else 1)

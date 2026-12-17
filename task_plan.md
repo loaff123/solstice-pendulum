@@ -8,11 +8,11 @@ Collaborate with GPT-6.3-Astra (persistent Codex thread, `ultra` reasoning effor
 
 ## Next Step
 
-Resume persistent GPT-6.3-Astra thread (`01a2840d-2a8a-7603-9aef-b9bb7a83702e`) with `ultra` reasoning effort for Milestone 2 (all 4 enemies, 5 campaign waves + Endless Eclipse, Grand Horologist Boss, all 9 Horology Relics + Relic Draft UI, expanded tests & M2 QA screenshots).
+Resume persistent GPT-6.3-Astra thread (`01a2840d-2a8a-7603-9aef-b9bb7a83702e`) with `ultra` reasoning effort for Milestone 3 (Animated Celestial Orrery Title Screen as main scene, Pause/Settings overlay, Victory/Defeat summary with `user://save.json` persistence, HDR bloom polish, complete end-to-end tests + 9-shot QA suite, and standalone Windows `.exe` export).
 
 ## Current Phase
 
-Phase 3
+Phase 4
 
 ## Phases
 
@@ -33,11 +33,11 @@ Phase 3
 
 ### Phase 3: Milestone 2 — Enemy Roster, 5 Waves, Grand Horologist Boss & 9 Relics (Astra Build + QA Gate 2)
 
-- [ ] Resume persistent GPT-6.3-Astra session for Milestone 2
-- [ ] Audit all 4 enemies, Boss phases, 9 relic mechanics, and headless combat simulations
-- [ ] Capture and visually inspect combat, shield/backstab, Relic Draft, and Boss Wave 5 screenshots
-- [ ] Approve Milestone 2 or reject & resume Astra session until all Gate 2 criteria pass
-- **Status:** in_progress
+- [x] Resume persistent GPT-6.3-Astra session for Milestone 2
+- [x] Audit all 4 enemies, Boss phases, 9 relic mechanics, and headless combat simulations
+- [x] Capture and visually inspect combat, shield/backstab, Relic Draft, and Boss Wave 5 screenshots
+- [x] Approve Milestone 2 or reject & resume Astra session until all Gate 2 criteria pass
+- **Status:** complete
 
 ### Phase 4: Milestone 3 — Full Bilingual UI, Game Feel Juice, Adaptive Audio & Polish (Astra Build + QA Gate 3)
 
@@ -45,7 +45,7 @@ Phase 3
 - [ ] Conduct full visual inspection across Title (ZH/EN), Combat, Chrono-Aim, Recall/Chime, Relics, Boss, Pause, Victory/Defeat
 - [ ] Audit adaptive 3-layer BGM, musical chimes, save persistence, zero console errors/warnings
 - [ ] Reject & refine until Ship-Readiness Gate passes cleanly
-- **Status:** pending
+- **Status:** in_progress
 
 ### Phase 5: Final Verification, Windows Export & Delivery
 
