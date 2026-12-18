@@ -59,6 +59,24 @@
 - Actions taken:
   - Committed final clean ship-ready repository state and prepared final handoff summary for user.
 
+### Phase 6: Publish to GitHub (Repository + Release v1.0.0)
+
+- **Status:** complete
+- **Started:** 2026-12-18 10:11+11:00
+- Actions taken:
+  - Created bilingual `README.md` with 5 showcase screenshots under `docs/screenshots/`.
+  - Generated and visually verified spotless `630×500` itch.io cover (`build/itch_cover.png`) and packaged `build/SolsticePendulum-v1.0.0-win64.zip` (`67.23 MB`).
+  - Created public repository `https://github.com/loaff123/solstice-pendulum`, pushed `main` (`36d3996`), created Release `v1.0.0`, and uploaded `SolsticePendulum-v1.0.0-win64.zip` (`70,491,118` bytes).
+
+### Phase 7: Publish to itch.io
+
+- **Status:** complete
+- **Started:** 2026-12-18 10:21+11:00
+- Actions taken:
+  - Connected to user's logged-in local Chrome via Chrome DevTools MCP (`--autoConnect`) after user enabled `chrome://inspect/#remote-debugging`.
+  - Created, configured, styled (custom `#0b0f1a` / `#141b2d` / `#f4ede0` / `#e8c67b` Celestial Horology theme), and published public itch.io page `https://roguevariable.itch.io/solstice-pendulum` (game ID `5650845`) with Windows x86_64 release download (`SolsticePendulum-v1.0.0-win64.zip` via GitHub Release external download), Genre `Action`, 6 tags (`roguelite`, `2d`, `godot`, `top-down`, `boss-rush`, `singleplayer`), complete AI generation disclosure, and bilingual description.
+  - Verified public HTTP 200 status for GitHub repo, GitHub Release `v1.0.0`, and itch.io page; noted `chrome-devtools-mcp` workspace-root restriction on direct local file uploads for optional itch.io CDN cover/screenshots.
+
 ## Test Results
 
 | Test | Input | Expected | Actual | Status |

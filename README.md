@@ -9,7 +9,8 @@
 
 ## Download & Play / 下载即玩
 
-- **Windows (x86_64 Standalone):** Download `SolsticePendulum-v1.0.0-win64.zip` from the [Releases](https://github.com/loaff123/solstice-pendulum/releases/latest) page, unzip, and double-click `SolsticePendulum.exe`.
+- **itch.io Page:** https://roguevariable.itch.io/solstice-pendulum
+- **Windows (x86_64 Standalone):** Download `SolsticePendulum-v1.0.0-win64.zip` from the [GitHub Releases](https://github.com/loaff123/solstice-pendulum/releases/latest) page or itch.io, unzip, and double-click `SolsticePendulum.exe`.
 - **From Source (Godot 4.7.2+):** Clone this repository and open `project.godot` in Godot `4.7.2-stable` (or run `Godot_v4.7.2-stable_win64.exe --path .`).
 
 ---
