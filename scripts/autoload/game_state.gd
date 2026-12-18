@@ -18,6 +18,9 @@ var _veil := Veil.new()
 var last_save_error := OK
 
 func _ready() -> void:
+	# GLES3 has no 2D MSAA. Enable it only on the desktop rendering device.
+	if RenderingServer.get_current_rendering_method() == "forward_plus":
+		get_viewport().msaa_2d = Viewport.MSAA_2X
 	var layer := CanvasLayer.new()
 	layer.layer = 100
 	add_child(layer)

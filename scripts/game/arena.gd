@@ -227,7 +227,8 @@ func _sync(dt: float) -> void:
 	AudioManager.set_music_mix(1.0 if active else 0.0, boss_gain if active else 0.0)
 	hud.update_hover(pointer)
 	$Guides.queue_redraw()
-	hud.queue_redraw()
+	if not OS.has_feature("web"):
+		hud.queue_redraw()
 
 func _on_event(kind: StringName, at: Vector2, amount: int) -> void:
 	if campaign.wave == 1 and campaign.mode == "combat":

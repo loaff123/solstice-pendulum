@@ -7,6 +7,10 @@ uniform float clock = 0.0;
 
 void fragment() {
 	vec3 base = textureLod(scene, SCREEN_UV, 0.0).rgb;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	// GLES canvas colors and screen copies are display encoded. Grade in linear light.
+	base = pow(max(base, vec3(0.0)), vec3(2.2));
+#endif
 	vec2 center = SCREEN_UV - 0.5;
 	float radius = length(center * vec2(1.11, 1.0)) * 1.65;
 	float edge = smoothstep(0.26, 1.12, radius);
@@ -20,5 +24,9 @@ void fragment() {
 	float ticks = smoothstep(0.92, 0.99, cos(angle * 120.0 + clock));
 	float pulse = pow(1.0 - fract(clock * 1.8), 4.0);
 	graded += vec3(0.012, 0.13, 0.105) * (0.24 + 0.27 * pulse + shimmer * (0.15 + 0.65 * ticks)) * edge;
-	COLOR = vec4(mix(base, graded, intensity), 1.0);
+	graded = mix(base, graded, intensity);
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	graded = pow(max(graded, vec3(0.0)), vec3(1.0 / 2.2));
+#endif
+	COLOR = vec4(graded, 1.0);
 }

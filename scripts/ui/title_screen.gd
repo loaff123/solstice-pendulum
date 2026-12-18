@@ -1,6 +1,7 @@
 extends Node
-## The face paints exactly the same five settings used for navigation.
-const BUTTONS := ["start_run", "endless", "language_button", "settings", "quit_game"]
+## Painting, input and activation all use the same platform-specific list.
+const BUTTONS := ["start_run", "endless", "language_button", "settings"]
+var web_mode := OS.has_feature("web")
 var panel = preload("res://scripts/ui/cathedral_panel.gd").new()
 var automated := false
 var selected := 0
@@ -16,7 +17,7 @@ func _ready() -> void:
 	$Interface.add_child(panel)
 	panel.action.connect(_panel_action)
 	Localization.language_changed.connect(face.queue_redraw)
-	face.labels = BUTTONS
+	face.labels = BUTTONS if web_mode else BUTTONS + ["quit_game"]
 	advance(0.0)
 
 func button_center(index: int) -> Vector2:
@@ -47,12 +48,12 @@ func _select(index: int) -> void:
 
 func _activate() -> void:
 	AudioManager.play_sfx("ui_click")
-	match selected:
-		0: GameState.go_arena(false)
-		1: GameState.go_arena(true)
-		2: GameState.toggle_language()
-		3: open_settings()
-		4: GameState.quit_game()
+	match face.labels[selected]:
+		"start_run": GameState.go_arena(false)
+		"endless": GameState.go_arena(true)
+		"language_button": GameState.toggle_language()
+		"settings": open_settings()
+		"quit_game": GameState.quit_game()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if GameState.busy:
@@ -80,9 +81,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	_hover = -1
 	if event.is_action_pressed("ui_up") or event.is_action_pressed("move_up") or event.is_action_pressed("ui_focus_prev"):
-		_select(posmod(selected - 1, BUTTONS.size()))
+		_select(posmod(selected - 1, face.labels.size()))
 	elif event.is_action_pressed("ui_down") or event.is_action_pressed("move_down") or event.is_action_pressed("ui_focus_next"):
-		_select((selected + 1) % BUTTONS.size())
+		_select((selected + 1) % face.labels.size())
 	elif event.is_action_pressed("language"):
 		AudioManager.play_sfx("ui_click")
 		GameState.toggle_language()

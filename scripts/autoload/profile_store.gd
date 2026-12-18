@@ -31,17 +31,31 @@ static func read(path: String) -> Dictionary:
 			clean[key] = int(n)
 	return clean
 
-static func write(path: String, data: Dictionary) -> Error:
-	if path.is_empty():
-		return OK # In-memory mode for scripted gameplay and captures.
-	var tmp := path + ".tmp"
-	var file := FileAccess.open(tmp, FileAccess.WRITE)
+static func _store(path: String, contents: String) -> Error:
+	var file := FileAccess.open(path, FileAccess.WRITE)
 	if not file:
 		return FileAccess.get_open_error()
-	file.store_string(JSON.stringify(data, "  ") + "\n")
+	file.store_string(contents)
 	file.flush()
 	var result := file.get_error()
 	file.close()
+	return result
+
+static func write(path: String, data: Dictionary, web := OS.has_feature("web"),
+		rename_file: Callable = DirAccess.rename_absolute) -> Error:
+	if path.is_empty():
+		return OK # In-memory mode for scripted gameplay and captures.
+	var contents := JSON.stringify(data, "  ") + "\n"
+	var tmp := path + ".tmp"
+	var result := _store(tmp,contents)
 	if result != OK:
 		return result
-	return DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(path))
+	var source := ProjectSettings.globalize_path(tmp)
+	result = rename_file.call(source,ProjectSettings.globalize_path(path))
+	if result != OK and web:
+		# Some browser filesystems support writes but reject atomic replacement.
+		# Keep the staged copy if the direct write also fails.
+		result = _store(path,contents)
+		if result == OK:
+			DirAccess.remove_absolute(source)
+	return result

@@ -55,6 +55,12 @@ func _freeze_clock() -> void:
 func _cue(id: String) -> bool:
 	return audio._voices[audio._next_voice - 1].stream == audio._sounds[id]
 
+func _refuse_rename(source: String, destination: String) -> Error:
+	suite._ok(source == path + ".tmp" and destination == path and
+		Store.read(source).best_score == 9012 and Store.read(destination).best_score == 9000,
+		"Replacement starts with a complete staged profile and intact prior save")
+	return ERR_UNAVAILABLE
+
 func _profile_checks() -> void:
 	var base := ProjectSettings.globalize_path("res://qa_screenshots/")
 	DirAccess.make_dir_recursive_absolute(base)
@@ -83,10 +89,30 @@ func _profile_checks() -> void:
 		suite._ok(is_same(state.profile[id],expected[id]) or state.profile[id] == expected[id],"profile round trip "+id)
 	suite._ok(lang.language == "en" and not state.shake_enabled and state.profile.victories == 1 and
 		state.profile.best_score == 9000 and state.profile.best_wave == 6,"loaded profile applied at runtime")
+	expected.best_score = 9012
+	suite._ok(Store.write(path,expected,false,_refuse_rename) == ERR_UNAVAILABLE and
+		Store.read(path).best_score == 9000,"Desktop keeps prior save when rename fails")
+	suite._ok(Store.write(path,expected,true,_refuse_rename) == OK and
+		Store.read(path) == expected and not FileAccess.file_exists(path+".tmp"),
+		"Web falls back to a real direct write and removes staging file")
 	state.use_profile("")
 	suite._ok(DirAccess.remove_absolute(path)==OK, "remove isolated round trip file")
 	state.use_profile(path)
-	print("Profile · missing, malformed, wrong types, eight fields, independent records")
+	print("Profile · missing, malformed, wrong types, eight fields, independent records, Web rename fallback")
+
+func _web_title(title) -> void:
+	suite._ok(title.face.labels == ["start_run","endless","language_button","settings"],
+		"Web menu omits Quit")
+	for i in 4:
+		suite._ok(title.face.hit(title.button_center(i)) == i, "Web menu hit region %d" % i)
+	suite._ok(title.face.hit(title.button_center(3)+Vector2(0,68)) == -1,"No hidden fifth hit target")
+	_key(KEY_UP)
+	suite._ok(title.selected == 3,"Web wraps upward to Settings")
+	_key(KEY_ENTER)
+	suite._ok(title.panel.visible and title.panel.mode == "settings","Last Web item opens settings")
+	_key(KEY_ESCAPE)
+	_key(KEY_DOWN)
+	suite._ok(title.selected == 0,"Web wraps downward to Start Run")
 
 func _settings(title) -> void:
 	var panel = title.panel
@@ -163,9 +189,11 @@ func check(harness) -> bool:
 	lang = suite.root.get_node("Localization")
 	_profile_checks()
 	var title = load(ProjectSettings.get_setting("application/run/main_scene")).instantiate()
+	title.web_mode = true
 	suite.root.add_child(title)
 	suite.current_scene = title
 	suite._ok(title.scene_file_path==state.TITLE and audio._target_mix==Vector3.RIGHT,"ambient title main scene")
+	_web_title(title)
 	_settings(title)
 	_click(title.button_center(0))
 	await _transition(state.ARENA)
@@ -195,6 +223,11 @@ func check(harness) -> bool:
 	title = suite.current_scene
 	suite._ok(audio._target_mix==Vector3.RIGHT and lang.language=="en" and Store.read(path).best_wave==6,
 		"title restored with updated record")
+	if not OS.has_feature("web"):
+		_key(KEY_UP)
+		suite._ok(title.face.labels.size()==5 and title.selected==4 and title.face.labels[4]=="quit_game"
+			and title.face.hit(title.button_center(4))==4, "Desktop retains Quit and five-button navigation")
+		_key(KEY_DOWN)
 	_key(KEY_DOWN)
 	_key(KEY_ENTER)
 	await _transition(state.ARENA)

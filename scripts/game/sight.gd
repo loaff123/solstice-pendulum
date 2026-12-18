@@ -38,9 +38,9 @@ func _draw() -> void:
 		var y := wrapf(q.y - t * (5.0 + q.z * 4.0), -620, 620)
 		var p := Vector2(q.x + 12 * sin(t + q.y), y)
 		var alpha := (0.36 + 0.23 * sin(t * 2.0 + q.x)) * (0.46 if p.length() < 450.0 else 1.0)
-		draw_circle(p, q.z, Color(1.26, 0.98, 0.56, alpha), true, -1, true)
+		VfxManager.dot(self,p,q.z,Color(1.26,0.98,0.56,alpha))
 		if q.z > 1.75:
-			draw_circle(p, q.z * 2.7, Color(1.0, 0.84, 0.41, alpha * 0.13), true, -1, true)
+			VfxManager.dot(self,p,q.z*2.7,Color(1.0,0.84,0.41,alpha*0.13))
 	if run.aiming:
 		var path := run.preview()
 		var phase := fmod(run.age * 36.0, 16.0)
@@ -53,9 +53,9 @@ func _draw() -> void:
 			while f < length:
 				var point := a + normal * f
 				var strength := (1.0 - f / length) if j == 2 else 1.0
-				draw_circle(point, 6.4, Color(SUN, 0.12 * strength), true, -1, true)
-				draw_circle(point, 2.65, Color(SUN, strength), true, -1, true)
-				draw_circle(point, 1.4, Color(LIGHT, strength), true, -1, true)
+				VfxManager.dot(self,point,6.4,Color(SUN,0.12*strength))
+				VfxManager.dot(self,point,2.65,Color(SUN,strength))
+				VfxManager.dot(self,point,1.4,Color(LIGHT,strength))
 				f += 16.0
 			if j < 2:
 				_marker(b, 14.0 + sin(run.age * 8) * 1.5, SUN)

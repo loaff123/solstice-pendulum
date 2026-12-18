@@ -101,15 +101,16 @@ const STRINGS := {
 	}
 }
 var language := "zh"
-var serif := SystemFont.new()
-var sans := SystemFont.new()
+var serif: FontFile
+var sans: FontFile
 
 func _ready() -> void:
-	serif.font_names = PackedStringArray(["Noto Serif SC", "Noto Sans SC", "Microsoft YaHei UI", "Georgia", "Segoe UI"])
-	sans.font_names = PackedStringArray(["Noto Sans SC", "Microsoft YaHei UI", "Segoe UI", "Noto Serif SC"])
-	serif.font_weight = 700
-	sans.font_weight = 550
+	# Autoloads are parsed before a fresh project imports its font resources.
+	serif = load("res://assets/fonts/noto_serif_sc.ttf")
+	sans = load("res://assets/fonts/noto_sans_sc.ttf")
+	# Match the browser's portable repertoire on desktop, including in tests.
 	for font in [serif, sans]:
+		font.allow_system_fallback = false
 		font.hinting = TextServer.HINTING_LIGHT
 		font.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
 

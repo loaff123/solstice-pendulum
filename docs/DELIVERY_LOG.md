@@ -226,3 +226,64 @@ PASS rendered M1 + M2 + M3 sequences, 34 frames
 - Ran `SolsticePendulum.exe --quit-after 180` from the build directory. Exit 0, zero bytes on stderr, no missing pack, resource, shader, font or audio errors. Log under `qa_screenshots/m3_launch.log`.
 - The release template disallows direct scene overrides. A further `--verbose --quit-after 360` test launched the game normally and sent Enter to its own title window. The log confirms that the embedded title, HUD, arena and all five shaders completed loading. Exit 0. See `qa_screenshots/m3_arena_exe.log`.
 - Verbose mode alone reports a Windows Vulkan loader registry lookup warning for layer manifests. Rendering and both EXE checks succeeded. No Windows registry or driver settings were changed. Rendering was verified on this machine with its installed CJK fonts. Other machines and independent human playtesting remain outside these local checks.
+
+## Milestone 4 · WebGL2 and portable Windows builds
+
+Phase 8 of the root Solstice plan covers the single-threaded Web export, bundled fonts, compact audio, browser controls and saves, GL visual checks and two release packages. The Producer retains the plan, reviews, live audit and publication.
+
+### Gate 4 handoff · 18 December 2026
+
+**Ready for independent QA.** The HTML5 upload is `build/SolsticePendulum-v1.0.0-web.zip`. The unpacked copy starts at `build/web/index.html` over HTTP. No publication or remote change was made.
+
+#### Packaging and reproduction
+
+- Extracted only `web_nothreads_release.zip` and `web_nothreads_debug.zip` from the existing Godot 4.7.2 TPZ to `D:\DevTools\Godot\4.7.2\templates`. Verified both against the TPZ and rechecked both Windows template hashes unchanged.
+- Ran `python tools/subset_fonts.py` in the project environment with Python 3.11 and fontTools 4.62.1. A repeat run produced identical bytes. Static Serif 700 occupies 134,320 bytes and Sans 550 occupies 99,784 bytes. Both contain the full 447-code-point repertoire, including all printable ASCII, UI scripts and spare punctuation. Each build includes the OFL license and uses the two FontFiles without system fallback.
+- An intermittent Windows cold import crash occurred while both fonts were being imported. Set `editor/import/use_multiple_threads=false` in this project. Two cold imports and a third cold import during the release build then passed in succession. Runtime simulation remains at 120 Hz.
+- Ran `python tools/package_release.py all`. The helper stages only Solstice files under the local ignored `.godot` directory so Godot cannot generate sidecars in neighboring projects. From that clean project it runs the following commands with the installed 4.7.2 console binary, verifies the archives, then copies the results back into `build/`.
+
+```powershell
+$g = 'D:\DevTools\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe'
+& $g --headless --path . --import
+& $g --headless --path . --export-release "Web" "build/web/index.html"
+& $g --headless --path . --export-release "Windows Desktop" "build/SolsticePendulum.exe"
+```
+
+Both exports passed with no warnings or errors. Each manifest contains 36 texture imports, 29 audio imports, 2 font imports, 5 shaders, 3 scene remaps and the license. The manifests exclude tests, tools, project documentation and unrelated projects. Both ZIPs passed CRC and content checks. All 10 Web files are at archive root and match the unpacked copy byte for byte. The 14,901,328-byte pack and the 39,514,754-byte WebAssembly runtime compress into a **24.32 MB** upload with the other files. The runtime matches the single-threaded release template byte for byte. The Windows ZIP includes the existing bilingual control guide, license and verified embedded-pack EXE.
+
+| Local file under `build/` | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `SolsticePendulum-v1.0.0-web.zip` | 24,321,750 | `0a0fc33f8a1e1f5c929b3f25644da3cd2161ef27c645bb179d36143bce8e4557` |
+| `SolsticePendulum-v1.0.0-win64.zip` | 52,090,331 | `135d0366a56e98b75bf0a3f0206abd55168b7e930cb5a2d16dd59a9f71e5017d` |
+| `SolsticePendulum.exe` | 124,169,824 | `d7025a7201683ed99b234fa8a7eb39d8599c81c22f7701fd59729c111e484000` |
+
+#### Godot gameplay, audio and rendering
+
+```powershell
+& $g --headless --path . --script res://tests/run_tests.gd
+& $g --rendering-driver opengl3 --path . --script res://tests/capture_qa_shots.gd
+& $g --path . --script res://tests/capture_qa_shots.gd
+```
+
+- **PASS · 1,889 assertions, 0 failures.** Exit 0 with no warnings or errors. The suite checked all 91 strings per language, 387 distinct required glyphs per font, keyboard wrapping and hit regions for four Web buttons and five desktop buttons, plus a forced rename failure using real isolated files. The direct Web write succeeded and removed the temporary file. Desktop preserved the previous record when replacement failed. The live campaign reached victory at 74,100 points after 75 throws, 69 catches and 9 dashes. The suite also covered Endless, defeat and retry.
+- Godot decoded all 29 sounds. Seventeen longer assets use QOA and twelve short cues retain PCM. All were audible and under the 0.96 peak limit. The three forward loops repeated bit-identically at frame 1,568,000 at 44.1 kHz. Each seam step was below 0.02 and below its track's 99.5th percentile adjacent step. The measured master peak was 0.9120. Explicit stream playback keeps the synchronized score, low-pass filter and SFX limiter in Godot's mixer. Gesture checks cover mouse, keyboard, touch and duplicate starts.
+
+| Stem | Frames | RMS in dBFS | Peak | Loop step |
+| --- | ---: | ---: | ---: | ---: |
+| Ambient | 1,568,000 | -16.71 | 0.49321 | 0.015595 |
+| Combat | 1,568,000 | -17.69 | 0.84045 | 0.010956 |
+| Boss | 1,568,000 | -16.19 | 0.61052 | 0.003021 |
+
+- **PASS rendered M4 Web preview, 9 frames** and **PASS rendered M1 + M2 + M3 sequences, 16 frames**. Both renderers completed with HDR 2D on and no shader or runtime diagnostics on the RTX 5070. Forward+ keeps 2× MSAA. Compatibility uses feathered sprites for motes and trajectory dots. The eclipse and Chrono shaders account for GLES display encoding, and the capture harness avoids a second sRGB conversion. A batched tick-mark color count error found in the Web draft drawing path was corrected before the final captures.
+- Inspected all nine 1280×720 `qa_screenshots/m4_gl_*.png` images individually, covering the ZH and EN titles, combat, Chrono shield-to-bell preview, recall, draft, pause, exposed nine-relic boss and victory. Compared the title, aim and boss to Vulkan. The Web preview retains legible lettering, a visible teal vignette, crisp amber details and a distinct central eye. Bloom is softer on GL.
+- The refreshed `build/SolsticePendulum.exe --quit-after 180` booted under Vulkan Forward+ and exited 0 with empty stderr. Logs are in `qa_screenshots/m4_tests.log`, `m4_gl.log`, `m4_import.log`, `m4_web.log`, `m4_windows.log` and `m4_exe.log`.
+
+#### Local Chrome WebGL2 smoke test
+
+Used an isolated Chrome 159.0.8154.60 headless profile with hardware WebGL2 via ANGLE in a local HTTP iframe. No isolation headers were served. Chrome reported `crossOriginIsolated=false` and `typeof SharedArrayBuffer === "undefined"`. Godot reported single-threaded Emscripten. No console, WASM, shader or WebGL errors were recorded.
+
+- Profiling initially exposed excessive per-frame buffer creation and audio gaps. Retaining the rotating ornament layers, caching unchanged HUD and card artwork and batching small particles removed that bottleneck. A short final 960×540 measurement on this machine observed about 61 animation callbacks per second on the title and 158 in early combat. Frame rates will vary with hardware and scene complexity.
+- Checked the indigo loading screen with delayed pack delivery, bilingual four-row title, Start Run, Wave 1, held LMB preview, release, RMB Recall, checked-off hints and pause. The canvas context-menu event was prevented. Adaptive sizing followed a live 960×540 to 1024×640 resize. Also exercised 1280×720. The language choice survived a page reload with IndexedDB available.
+- With document activation required, the single AudioContext started suspended at time zero. Both a first click and a first keypress after reload independently moved it to running at 48 kHz. All 60 analyzer readings per gesture were nonzero. Local Chrome captures are under `qa_screenshots/m4_adaptive_*.png` and `m4_chrome_*.png`.
+
+**Next step** is Antigravity's independent Chrome audit under Phase 8 of `task_plan.md`. The iframe checks were local. Hosted itch.io storage policy, CDN behavior and publication remain with the Producer.

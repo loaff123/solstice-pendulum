@@ -8,17 +8,24 @@ const PAPER := Color("fff6dd")
 const INK := Color("0b101e")
 const PATINA := Color("7bf2e3")
 const COPPER := Color("805323")
-const ROW := 59.0
 const HALF := 182.0
-var labels: Array = []
-var _weights := PackedFloat32Array([1,0,0,0,0])
+var labels: Array = []:
+	set(value):
+		labels = value
+		_weights.resize(value.size())
+		if not value.is_empty():
+			_weights[0] = 1.0
+		queue_redraw()
+var _weights := PackedFloat32Array()
 var _time := 0.0
+var _web := OS.has_feature("web")
 
 func _axis() -> Vector2:
 	return Vector2(size.x*0.244,size.y*0.5).round()
 
 func button_center(index: int) -> Vector2:
-	return _axis()+Vector2(0,-98+index*ROW)
+	var row := 68.0 if labels.size() == 4 else 59.0
+	return _axis()+Vector2(0,20+(index-(labels.size()-1)*0.5)*row)
 
 func hit(point: Vector2) -> int:
 	for i in labels.size():
@@ -28,10 +35,15 @@ func hit(point: Vector2) -> int:
 	return -1
 
 func advance(dt: float, choice: int, t: float) -> void:
-	_time = t
+	# Keep the orrery moving independently of the settled Web menu.
+	var dirty := not _web
 	for i in _weights.size():
+		var before := _weights[i]
 		_weights[i] = move_toward(_weights[i],1.0 if i == choice else 0.0,dt*7.8)
-	queue_redraw()
+		dirty = dirty or _weights[i] != before
+	if dirty:
+		_time = _time + dt if _web else t
+		queue_redraw()
 
 func _text(p: Vector2, label: String, font: Font, height: int, ink: Color, limit: float,
 		tracking := 0.0, embossed := false) -> void:
@@ -60,7 +72,7 @@ func _ornament(p: Vector2, span: float, main := false) -> void:
 		var axis := Vector2(side,0)
 		var end := p+axis*span
 		draw_line(p+axis*11,end,BRASS,1.2,true)
-		draw_colored_polygon([p+axis*17,p+axis*49-Vector2(0,2.8),end-axis*22],LIGHT)
+		ENAMEL.facet(self,[p+axis*17,p+axis*49-Vector2(0,2.8),end-axis*22],LIGHT)
 		draw_polyline([p+axis*7+Vector2(0,7),p+axis*46+Vector2(0,4),end-axis*10],COPPER,1.0,true)
 		for offset in [0,10,17]:
 			var n := 7.0 if offset == 0 else 4.4
@@ -70,7 +82,7 @@ func _ornament(p: Vector2, span: float, main := false) -> void:
 	if main:
 		for i in 8:
 			var ray := Vector2.from_angle(TAU*i/8)
-			draw_colored_polygon([p+ray*8+ray.orthogonal()*3,p+ray*(25 if i%2 == 0 else 18),
+			ENAMEL.facet(self,[p+ray*8+ray.orthogonal()*3,p+ray*(25 if i%2 == 0 else 18),
 				p+ray*8-ray.orthogonal()*3],BRASS)
 		draw_circle(p,14,INK)
 		draw_circle(p,14,LIGHT,false,1.3,true)

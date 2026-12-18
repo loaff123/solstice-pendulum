@@ -27,10 +27,12 @@ var _mix := Vector3.ZERO
 var _chrono_target := 0.0
 var _chrono := 0.0
 var _next_voice := 0
+var _awaiting_gesture := OS.has_feature("web")
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	set_process_input(_awaiting_gesture)
 	_low_pass = AudioServer.get_bus_effect(AudioServer.get_bus_index(&"BGM"), 0) as AudioEffectLowPassFilter
 	_score.stream_count = LAYERS.size()
 	for i in LAYERS.size():
@@ -42,6 +44,9 @@ func _ready() -> void:
 		_score.set_sync_stream(i, stem)
 		_score.set_sync_stream_volume(i, -60.0)
 	_music.stream = _score
+	# Mix through Godot on every platform. Web's sample path bypasses the
+	# synchronized score, Chrono filter and SFX bus limiter.
+	_music.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 	_music.bus = &"BGM"
 	add_child(_music)
 	for id in SFX:
@@ -50,13 +55,27 @@ func _ready() -> void:
 		_sounds["chime_%d" % i] = load("res://assets/audio/sfx_chime_%d.wav" % i)
 	for i in VOICES:
 		var voice := AudioStreamPlayer.new()
+		voice.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 		voice.bus = &"SFX"
 		add_child(voice)
 		_voices.append(voice)
 
 
+func _input(event: InputEvent) -> void:
+	# Godot resumes the browser's AudioContext on input. Start all three
+	# layers together on that same gesture and let it reach the menu too.
+	if not _awaiting_gesture or not event.is_pressed() or event.is_echo():
+		return
+	if event is InputEventMouseButton and event.button_index not in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE]:
+		return
+	if event is InputEventMouseButton or event is InputEventScreenTouch or event is InputEventKey:
+		_awaiting_gesture = false
+		set_process_input(false)
+		start_music()
+
+
 func start_music() -> void:
-	if not _music.playing:
+	if not _awaiting_gesture and not _music.playing:
 		_music.play()
 
 
@@ -68,6 +87,8 @@ func stop_all() -> void:
 
 func _exit_tree() -> void:
 	stop_all()
+	if OS.has_feature("web"):
+		return
 	# The mixer consumes stop commands on its own thread. Give it two buffers
 	# before the engine tears down AudioServer, including with the dummy driver.
 	OS.delay_msec(clampi(ceili(2000.0 * AudioServer.get_output_latency()), 75, 180))
@@ -82,6 +103,8 @@ func set_chrono(amount: float) -> void:
 
 
 func play_sfx(id: String, gain_db: float = 0.0) -> void:
+	if _awaiting_gesture:
+		return
 	if not _sounds.has(id):
 		push_error("Unknown SFX id '%s'" % id)
 		return

@@ -47,15 +47,27 @@ static func arch(inset := 0.0) -> PackedVector2Array:
 		path.append(path[i] * Vector2(-1, 1))
 	return path
 
+static var _web := OS.has_feature("web")
+
+static func facet(c: CanvasItem, points: PackedVector2Array, tint: Color) -> void:
+	# Three- and four-vertex panes can share the WebGL primitive batch.
+	if _web:
+		var colors := PackedColorArray()
+		colors.resize(points.size())
+		colors.fill(tint)
+		c.draw_primitive(points, colors, PackedVector2Array())
+	else:
+		c.draw_colored_polygon(points, tint)
+
 static func jewel(c: CanvasItem, p: Vector2, h: float, tint: Color, aspect := 0.62) -> void:
 	var a := p + Vector2.UP * h
 	var b := p + Vector2.RIGHT * h * aspect
 	var d := p + Vector2.DOWN * h
 	var e := p + Vector2.LEFT * h * aspect
-	c.draw_colored_polygon(PackedVector2Array([a,b,d,e]), tint.darkened(0.58))
-	c.draw_colored_polygon(PackedVector2Array([a,p,e]), tint.lightened(0.47))
-	c.draw_colored_polygon(PackedVector2Array([a,b,p]), tint)
-	c.draw_colored_polygon(PackedVector2Array([d,e,p]), tint.darkened(0.17))
+	facet(c, [a,b,d,e], tint.darkened(0.58))
+	facet(c, [a,p,e], tint.lightened(0.47))
+	facet(c, [a,b,p], tint)
+	facet(c, [d,e,p], tint.darkened(0.17))
 	c.draw_polyline(PackedVector2Array([a,b,d,e,a]), LIGHT, 1.0, true)
 
 static func glow(c: CanvasItem, p: Vector2, extent: Vector2, tint: Color) -> void:
@@ -72,18 +84,29 @@ static func _rose(c: CanvasItem, accent: Color, light: float) -> void:
 		var left := HUB + prev * 73
 		var right := HUB + next * 73
 		var glass := INK.lerp(accent, (0.54 if i % 2 == 0 else 0.29) + light * 0.17)
-		c.draw_colored_polygon(PackedVector2Array([tip, left, root]), glass)
-		c.draw_colored_polygon(PackedVector2Array([tip, root, right]), glass.darkened(0.34))
+		facet(c, [tip, left, root], glass)
+		facet(c, [tip, root, right], glass.darkened(0.34))
 		c.draw_polyline(PackedVector2Array([left, tip, right]), Color(BRASS, 0.8), 1.0, true)
 		c.draw_line(left, right, BRONZE, 1.0, true)
 		if i % 2 == 0:
 			c.draw_circle(HUB + axis * 82, 1.55, LIGHT)
 	for r in [68, 72, 88, 106]:
 		c.draw_arc(HUB, r, 0, TAU, 108, Color(BRASS, 0.49 if r >= 88 else 0.91), 1, true)
+	var marks := PackedVector2Array()
+	var colors := PackedColorArray()
 	for i in 48:
 		var axis := Vector2.from_angle(i * TAU / 48)
-		c.draw_line(HUB + axis * 91, HUB + axis * (102 if i % 4 == 0 else 95),
-			Color(LIGHT, 0.63 if i % 4 == 0 else 0.36), 1.0, true)
+		var p := HUB + axis * 91
+		var end := HUB + axis * (102 if i % 4 == 0 else 95)
+		var ink := Color(LIGHT, 0.63 if i % 4 == 0 else 0.36)
+		if _web:
+			marks.append(p)
+			marks.append(end)
+			colors.append(ink)
+		else:
+			c.draw_line(p,end,ink,1.0,true)
+	if _web:
+		c.draw_multiline_colors(marks,colors,1.0,true)
 
 static func _pillar(c: CanvasItem, side: int, accent: Color, lit: Color) -> void:
 	var x := 137.0 * side
@@ -91,7 +114,7 @@ static func _pillar(c: CanvasItem, side: int, accent: Color, lit: Color) -> void
 	var peak := Vector2(x, -127)
 	var inside := Vector2(x - side * 16, -117)
 	var rim := Vector2(x + side * 6, -30)
-	c.draw_colored_polygon(PackedVector2Array([inside, peak, rim, Vector2(x - 16 * side, -30)]), INK)
+	facet(c, [inside, peak, rim, Vector2(x - 16 * side, -30)], INK)
 	c.draw_polyline(PackedVector2Array([inside, peak, rim]), BRASS, 1.6, true)
 	c.draw_line(peak, Vector2(x, 181), BRONZE, 7, true)
 	c.draw_line(peak, Vector2(x, 181), lit, 2, true)

@@ -32,5 +32,9 @@ void fragment() {
 	vec3 result = mix(disk, corona, visible);
 	result += vec3(1.32, 0.71, 0.22) * exp(-abs(horizon - 0.49) * 136.0) * (0.6 - n.y * 0.36);
 	float alpha = 1.0 - smoothstep(0.55, 0.95, r);
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	// Match the Forward+ moon shadow and preserve HDR corona highlights.
+	result = max(result, pow(max(result, vec3(0.0)), vec3(1.0 / 2.2)));
+#endif
 	COLOR = vec4(result, alpha);
 }

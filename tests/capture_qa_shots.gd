@@ -8,6 +8,12 @@ var run: Run
 var failed := false
 var saved: Array[String] = []
 var state
+var web_preview := false
+const WEB_SHOTS := {
+	"m3_title_zh":"title", "m3_title_en":"title_en", "m3_combat_hud":"combat",
+	"m3_chrono_aim":"chrono", "m3_boss_battle":"boss", "m3_recall_chime":"recall",
+	"m3_relic_draft":"draft", "m3_pause_menu":"pause", "m3_victory_screen":"victory"
+}
 
 func _initialize() -> void:
 	_capture.call_deferred()
@@ -25,6 +31,8 @@ func _ok(ok: bool, context: String) -> void:
 	_require(ok,context)
 
 func _save(id: String) -> void:
+	if web_preview and not WEB_SHOTS.has(id):
+		return
 	# Material changes, canvas draws and the viewport copy must all complete.
 	for i in 3:
 		await RenderingServer.frame_post_draw
@@ -32,7 +40,10 @@ func _save(id: String) -> void:
 	_require(frame != null and frame.get_size() == Vector2i(1280,720), "invalid render dimensions")
 	if frame == null:
 		return
-	if frame.get_format() in [Image.FORMAT_RGBH, Image.FORMAT_RGBAH, Image.FORMAT_RGBF, Image.FORMAT_RGBAF]:
+	if web_preview:
+		# GLES3 returns display-encoded values even in a floating-point image.
+		frame.convert(Image.FORMAT_RGB8)
+	elif frame.get_format() in [Image.FORMAT_RGBH, Image.FORMAT_RGBAH, Image.FORMAT_RGBF, Image.FORMAT_RGBAF]:
 		# The swap chain encodes the HDR viewport for display. PNGs need
 		# the same linear-light to sRGB transfer before 8-bit quantization.
 		var output := Image.create(frame.get_width(), frame.get_height(), false, Image.FORMAT_RGB8)
@@ -40,13 +51,14 @@ func _save(id: String) -> void:
 			for x in frame.get_width():
 				output.set_pixel(x, y, frame.get_pixel(x, y).linear_to_srgb())
 		frame = output
-	var path := DIR + id + ".png"
+	var filename: String = "m4_gl_" + WEB_SHOTS[id] if web_preview else id
+	var path := DIR + filename + ".png"
 	_require(frame.save_png(path) == OK, "cannot write " + path)
 	saved.append(id)
 	if run == null:
-		print("CAPTURE ",id,"  ",frame.get_size())
+		print("CAPTURE ",filename,"  ",frame.get_size())
 		return
-	print("CAPTURE ", id, "  ", frame.get_size(), "  time=", snappedf(run.age,0.001),
+	print("CAPTURE ", filename, "  ", frame.get_size(), "  time=", snappedf(run.age,0.001),
 		"  chain=", run.chain, "  score=", run.score)
 
 func _capture() -> void:
@@ -58,12 +70,16 @@ func _capture() -> void:
 	root.size = Vector2i(1280,720)
 	state = root.get_node("GameState")
 	state.use_profile("")
-	var extended := "--extended" in OS.get_cmdline_user_args()
+	web_preview = RenderingServer.get_current_rendering_method() == "gl_compatibility"
+	preload("res://scripts/ui/reliquary.gd")._web = web_preview
+	print("Renderer · ",RenderingServer.get_current_rendering_method()," · HDR 2D ",root.use_hdr_2d)
+	var extended := not web_preview and "--extended" in OS.get_cmdline_user_args()
 	await _titles(extended)
 	arena = load("res://scenes/game/arena.tscn").instantiate()
 	arena.automated = true
 	arena.practice = true
 	root.add_child(arena)
+	arena.hud._web = web_preview
 	run = arena.run
 	var lang := root.get_node("Localization")
 	_step(329)
@@ -120,19 +136,23 @@ func _capture() -> void:
 			"m2_relic_draft","m2_boss_phase1","m2_boss_phase2","m3_title_zh","m3_title_en",
 			"m3_combat_hud","m3_chrono_aim","m3_recall_chime","m3_relic_draft","m3_boss_battle",
 			"m3_pause_menu","m3_victory_screen"]:
-		_require(id in saved, "missing frame " + id)
+		if not web_preview or WEB_SHOTS.has(id):
+			_require(id in saved, "missing frame " + id)
 	arena.queue_free()
 	await process_frame
 	await process_frame
-	print("FAIL capture" if failed else "PASS rendered M1 + M2 + M3 sequences, %d frames" % saved.size())
+	var label := "M4 Web preview" if web_preview else "M1 + M2 + M3 sequences"
+	print("FAIL capture" if failed else "PASS rendered %s, %d frames" % [label, saved.size()])
 	quit(1 if failed else 0)
 
 func _titles(extended: bool) -> void:
 	# A separate, in-memory record demonstrates the loaded plaque.
 	state.record(74100, 6, true)
 	var title = load("res://scenes/ui/title_screen.tscn").instantiate()
+	title.web_mode = web_preview
 	title.automated = true
 	root.add_child(title)
+	title.face._web = web_preview
 	title.set_process_unhandled_input(false)
 	title.advance(1.6)
 	await _save("m3_title_zh")
@@ -152,6 +172,7 @@ func _m2(extended: bool, lang: Node) -> void:
 	arena.automated = true
 	arena.practice = true
 	root.add_child(arena)
+	arena.hud._web = web_preview
 	run = arena.run
 	var campaign = arena.campaign
 	run.acquire("stained_aegis")
@@ -284,6 +305,7 @@ func _flank(extended: bool) -> void:
 	arena.automated = true
 	arena.practice = true
 	root.add_child(arena)
+	arena.hud._web = web_preview
 	run = arena.run
 	arena.campaign.start_wave(3)
 	arena.campaign.incoming.clear()
@@ -319,6 +341,7 @@ func _play_to_victory(extended: bool) -> void:
 	arena = load("res://scenes/game/arena.tscn").instantiate()
 	arena.automated = true
 	root.add_child(arena)
+	arena.hud._web = web_preview
 	run = arena.run
 	var won = await load("res://tests/live_campaign.gd").new().play(self,arena)
 	_require(won and arena.panel.visible and arena.panel.stats.new_best, "full campaign victory")

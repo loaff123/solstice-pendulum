@@ -18,6 +18,8 @@ var _aura: Sprite2D
 var _tether: Line2D
 var _hub: Node2D
 var _starfield: Node2D
+var _tracery := Node2D.new()
+var _ticks := Node2D.new()
 var _motes := PackedVector3Array()
 var _clock := 0.0
 var _bearing := 0.0
@@ -51,6 +53,14 @@ func _ready() -> void:
 	_starfield.z_index = 7
 	add_child(_starfield)
 	_starfield.draw.connect(_dust)
+	# Keep the 24 lancets and chapter scale on retained canvases. Only the
+	# rotation changes, so WebGL can reuse their vertex buffers.
+	_tracery.z_index = -2
+	add_child(_tracery)
+	_tracery.draw.connect(_rose)
+	_ticks.z_index = -1
+	add_child(_ticks)
+	_ticks.draw.connect(_scale_marks)
 
 func advance(t: float, extent: Vector2) -> void:
 	_size = extent
@@ -58,6 +68,7 @@ func advance(t: float, extent: Vector2) -> void:
 	_clock = t
 	_outer.rotation = -0.019 * t
 	_inner.rotation = 0.032 * t
+	_tracery.rotation = 0.023 * t
 	_bearing = 0.32 + 0.29 * t + 0.12 * sin(t * 0.61)
 	_sun.position = Vector2.from_angle(_bearing) * RADIUS
 	_sun.rotation = -0.62*t
@@ -80,7 +91,7 @@ func _dust() -> void:
 		if p.length() < 296:
 			opacity *= 0.54
 		var light := Color(1.51,1.12,0.5,opacity)
-		_starfield.draw_circle(p,1.65*f,light,true,-1,true)
+		VfxManager.dot(_starfield,p,1.65*f,light)
 		if f > 0.71:
 			ENAMEL.glow(_starfield,p,Vector2(25,25),Color(1.24,0.61,0.11,opacity*0.41))
 
@@ -106,7 +117,7 @@ func _rose() -> void:
 	# Radial casements repeat at half-hour intervals. Unequal pane lengths
 	# leave space for the planets and keep the orbital scale legible.
 	for i in 24:
-		var dir := Vector2.from_angle(i*TAU/24 + _clock*0.023)
+		var dir := Vector2.from_angle(i*TAU/24)
 		var major := i % 2 == 0
 		var reach := 169.0 if major else 139.0
 		var apex := dir*reach
@@ -115,23 +126,23 @@ func _rose() -> void:
 		var left := dir.rotated(-PI/24)*119.0
 		var right := dir.rotated(PI/24)*119.0
 		var tint: Color = ROSE_COLORS[i%4]
-		var lit := 0.06 * cos(_clock + i*PI/6)
-		draw_colored_polygon([foot,left,knee], tint.darkened(0.39))
-		draw_colored_polygon([foot,knee,right], tint.darkened(0.64))
-		draw_colored_polygon([knee,left,apex], tint.lightened(0.15+lit))
-		draw_colored_polygon([knee,apex,right], tint.darkened(0.14+lit))
-		draw_polyline([foot,left,apex,right,foot],Color("100e19"),4.0,true)
-		draw_polyline([foot,left,apex,right,foot],BRASS,1.1,true)
-		draw_polyline([left,knee,right],Color(GOLD,0.75),1.0,true)
-		draw_line(knee+dir*9,apex-dir*9,Color(GOLD,0.71),1.0,true)
+		var lit := 0.06 * cos(i*PI/6)
+		_tracery.draw_colored_polygon([foot,left,knee], tint.darkened(0.39))
+		_tracery.draw_colored_polygon([foot,knee,right], tint.darkened(0.64))
+		_tracery.draw_colored_polygon([knee,left,apex], tint.lightened(0.15+lit))
+		_tracery.draw_colored_polygon([knee,apex,right], tint.darkened(0.14+lit))
+		_tracery.draw_polyline([foot,left,apex,right,foot],Color("100e19"),4.0,true)
+		_tracery.draw_polyline([foot,left,apex,right,foot],BRASS,1.1,true)
+		_tracery.draw_polyline([left,knee,right],Color(GOLD,0.75),1.0,true)
+		_tracery.draw_line(knee+dir*9,apex-dir*9,Color(GOLD,0.71),1.0,true)
 		if major:
-			draw_circle(apex,4.1,BRASS)
-			draw_circle(apex,2.5,PALE)
-			draw_line(apex,apex+dir*11,BRASS,1.2,true)
+			_tracery.draw_circle(apex,4.1,BRASS)
+			_tracery.draw_circle(apex,2.5,PALE)
+			_tracery.draw_line(apex,apex+dir*11,BRASS,1.2,true)
 		else:
-			draw_circle(apex+dir*10,2.1,BRASS)
+			_tracery.draw_circle(apex+dir*10,2.1,BRASS)
 	for r in [73,79,154,158]:
-		draw_arc(Vector2.ZERO,r,0,TAU,128,Color(GOLD,0.36),1.1,true)
+		_tracery.draw_arc(Vector2.ZERO,r,0,TAU,128,Color(GOLD,0.36),1.1,true)
 
 func _planet(angle: float, tint: Color, radius: float) -> void:
 	var point := Vector2.from_angle(angle)*RADIUS
@@ -142,25 +153,26 @@ func _planet(angle: float, tint: Color, radius: float) -> void:
 	ENAMEL.glow(self,point-Vector2.ONE*radius*0.27,Vector2.ONE*radius*3,Color(tint,0.66))
 	draw_arc(point,radius*0.71,PI,PI*1.46,12,PALE,1.4,true)
 
-func _draw() -> void:
-	_rose()
+func _scale_marks() -> void:
 	for i in 96:
 		var d := Vector2.from_angle(TAU*i/96)
-		draw_line(d*182,d*(174 if i%4 == 0 else 179),Color(GOLD,0.67),1,true)
+		_ticks.draw_line(d*182,d*(174 if i%4 == 0 else 179),Color(GOLD,0.67),1,true)
 	for r in [184,193,202]:
-		draw_arc(Vector2.ZERO,r,0,TAU,196,Color(BRASS,0.67),1.1,true)
+		_ticks.draw_arc(Vector2.ZERO,r,0,TAU,196,Color(BRASS,0.67),1.1,true)
+
+func _draw() -> void:
 	_planet(3.48-_clock*0.105,MINT,11)
 	_planet(5.08+_clock*0.084,AUBURN,7)
 	# Swept amber arc behind the moving pendulum.
 	for i in 64:
 		var u := i/64.0
 		var p := Vector2.from_angle(_bearing - u*1.6)*RADIUS
-		draw_circle(p,2.3*(1.0-u),Color(1.5,0.94,0.27,1.0-u),true,-1,true)
+		VfxManager.dot(self,p,2.3*(1.0-u),Color(1.5,0.94,0.27,1.0-u))
 	for i in 42:
 		var phase := fposmod(0.061*i+_clock*0.37,1.0)
 		var offset := sin(i*72.4)*phase*35.0
 		var p := Vector2.from_angle(_bearing-phase*0.93)*(RADIUS+offset)
-		draw_circle(p,2.1*(1.0-phase),Color(1.68,1.26,0.42,1.0-phase),true,-1,true)
+		VfxManager.dot(self,p,2.1*(1.0-phase),Color(1.68,1.26,0.42,1.0-phase))
 	draw_arc(_sun.position,43,0,TAU,88,Color(GOLD,0.58),1.1,true)
 	for i in 12:
 		var ray := Vector2.from_angle(i*TAU/12+0.19*_clock)

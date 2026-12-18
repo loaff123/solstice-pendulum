@@ -266,15 +266,26 @@ func _localization() -> void:
 	var zh: Dictionary = lang.STRINGS.zh
 	var en: Dictionary = lang.STRINGS.en
 	_ok(zh.size() == en.size() and zh.has_all(en.keys()) and en.has_all(zh.keys()), "language parity")
+	var required := "×·—→《》…！：，。、%ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩⅪⅫ"
+	for cp in range(32,127):
+		required += String.chr(cp)
 	for code in ["en", "zh"]:
 		lang.set_language(code)
 		for key in zh:
 			var value: String = lang.get_text(key)
 			_ok(value != key and not value.strip_edges().is_empty(), code+" translates "+key)
-			for font in [lang.serif, lang.sans]:
-				for i in value.length():
-					if not font.has_char(value.unicode_at(i)):
-						_ok(false, "missing glyph "+value[i]+" in "+font.get_font_name())
+			required += value
+	var unique := {}
+	for i in required.length():
+		unique[required.unicode_at(i)] = true
+	for style in ["serif","sans"]:
+		var font: Font = lang.get(style)
+		var path := "res://assets/fonts/noto_%s_sc.ttf" % style
+		_ok(font is FontFile and font.resource_path == path and font.fallbacks.is_empty()
+			and not font.allow_system_fallback, style + " bundled with no OS fallback")
+		for cp in unique:
+			_ok(font.has_char(cp), "%s missing U+%04X" % [style,cp])
+	print("Embedded fonts · ", unique.size(), " distinct glyphs per face")
 	print("Localization · ", zh.size(), " keys per language, ", lang.serif.get_font_name(), " / ", lang.sans.get_font_name())
 
 func _input_and_scene() -> void:
@@ -291,7 +302,7 @@ func _input_and_scene() -> void:
 	for i in 3:
 		var track: AudioStreamWAV = audio._score.get_sync_stream(i)
 		_ok(track.loop_mode == AudioStreamWAV.LOOP_FORWARD and track.loop_end == 1568000
-			and track.format == AudioStreamWAV.FORMAT_16_BITS, "exact PCM loop on stem %d" % i)
+			and track.format == AudioStreamWAV.FORMAT_QOA, "exact QOA loop on stem %d" % i)
 	for pair in [["move_left",KEY_LEFT],["move_right",KEY_RIGHT],["move_up",KEY_UP],["move_down",KEY_DOWN],["dash",KEY_SHIFT]]:
 		var key := InputEventKey.new()
 		key.keycode = pair[1]
@@ -487,6 +498,7 @@ func _run() -> void:
 	var ship = await load("res://tests/ship_checks.gd").new().check(self)
 	_ok(ship == true, "ship checks completed through live play")
 	state.use_profile("")
+	load("res://tests/audio_web_checks.gd").new().check(self)
 	await _mixer()
 	await process_frame
 	await process_frame

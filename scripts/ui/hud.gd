@@ -25,6 +25,9 @@ var _card_light := Vector3.ZERO
 var _tilt := Vector3.ZERO
 var _hover_clock := -1.0
 var _arch := RELIQUARY.arch()
+var _web := OS.has_feature("web")
+var _last_view := []
+var _draft_back: ColorRect
 
 func _word(key: String) -> String:
 	return Localization.get_text(key)
@@ -58,7 +61,10 @@ func _text(pos: Vector2, text: String, font_size: int, color: Color, display := 
 func _diamond(p: Vector2, r: float, ink: Color, fill: Color) -> void:
 	var corners := PackedVector2Array([p + Vector2.UP*r, p + Vector2.RIGHT*r*0.77,
 		p + Vector2.DOWN*r, p + Vector2.LEFT*r*0.77, p + Vector2.UP*r])
-	draw_colored_polygon(corners, fill)
+	if _web:
+		RELIQUARY.facet(self,corners.slice(0,4),fill)
+	else:
+		draw_colored_polygon(corners,fill)
 	draw_polyline(corners, ink, 1.15, true)
 
 func _rule(a: Vector2, b: Vector2) -> void:
@@ -274,6 +280,7 @@ func update_hover(point: Vector2) -> void:
 	# The caller supplies both pointer and clock. Captures never read the OS cursor.
 	if campaign == null or run == null or suspended:
 		return
+	var previous := _card_hover
 	_relic_hover = -1
 	if campaign.mode == "draft":
 		var dt := maxf(0, campaign.elapsed - _hover_clock)
@@ -296,7 +303,68 @@ func update_hover(point: Vector2) -> void:
 			if point.distance_to(relic_center(i)) <= 22.0:
 				_relic_hover = i
 				break
-	queue_redraw()
+	if _web:
+		_refresh_web(previous)
+	else:
+		queue_redraw()
+
+func _paint_frame(index: int) -> void:
+	if _draft_back and index < campaign.choices.size():
+		RELIQUARY.draw_card(_draft_back.get_child(index),campaign.choices[index],float(index == _card_hover))
+
+func _web_frames(previous: int) -> void:
+	# Retain each arch separately. Tilt and lift move the whole drawing, while
+	# the HUD above it keeps the captions horizontal and pixel aligned.
+	if not _draft_back:
+		_draft_back = ColorRect.new()
+		_draft_back.color = Color("060a17de")
+		_draft_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_draft_back.z_index = -1
+		add_child(_draft_back)
+		_draft_back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		for i in campaign.choices.size():
+			var frame := Node2D.new()
+			frame.draw.connect(_paint_frame.bind(i))
+			_draft_back.add_child(frame)
+	for i in _draft_back.get_child_count():
+		var card := _draft_back.get_child(i) as Node2D
+		card.transform = _card_pose(i)
+		if previous != _card_hover and (i == previous or i == _card_hover):
+			card.queue_redraw()
+
+func _refresh_web(previous: int) -> void:
+	# Retain WebGL canvas commands until a displayed value changes. Animated
+	# labels need a final redraw when they disappear, hence the idle sentinel.
+	var view := [campaign.mode,campaign.wave,size,Localization.language]
+	if campaign.mode == "draft":
+		_web_frames(previous)
+		view.append_array([_card_light,_tilt.snapped(Vector3.ONE*0.001),minf(0.42,campaign.elapsed)])
+	else:
+		if _draft_back:
+			_draft_back.hide()
+			_draft_back.queue_free()
+			_draft_back = null
+		view.append_array([run.hp,run.max_hp,run.score,run.chain,run.dash_charges,run.aiming,
+			run.chrono > 0,run.aegis,ceili(run.aegis_wait),run.relics.size(),_relic_hover,learned.size()])
+		var boss = campaign.boss
+		if is_instance_valid(boss):
+			view.append_array([ceili(boss.hp),boss.phase,boss.crack_count(),boss.exposed > 0,roundi(boss.exposed*10)])
+		else:
+			view.append(campaign.remaining())
+		var moving := run.catch_left > 0 or run.age-chime_time < 0.9 or run.age-chain_time < 0.4
+		for sun in run.suns:
+			moving = moving or sun.state == Run.State.ANCHORED
+		for key in learned:
+			moving = moving or run.age-float(learned[key]) < 1.45
+		if campaign.mode == "clear" and campaign.elapsed < 1.13:
+			moving = true
+		# Refresh meters at 30 Hz while active. Catch and Chime follow the player.
+		if run.focus < run.max_focus or run.dash_charges < 2 or run.solar_left > 0:
+			view.append(floori(run.age*30))
+		view.append(run.age if moving else -1.0)
+	if view != _last_view:
+		_last_view = view
+		queue_redraw()
 
 func _description(id: String, center: Vector2, width: float, font_size: int, leading: int) -> void:
 	var lines := _word(id + "_effect").split("|")
@@ -353,9 +421,10 @@ func _draft() -> void:
 		var id: String = campaign.choices[i]
 		var light := _card_light[i]
 		var pose := _card_pose(i)
-		draw_set_transform_matrix(pose)
-		RELIQUARY.draw_card(self, id, light)
-		draw_set_transform(Vector2.ZERO)
+		if not _draft_back:
+			draw_set_transform_matrix(pose)
+			RELIQUARY.draw_card(self,id,light)
+			draw_set_transform(Vector2.ZERO)
 		# Keep glyphs pixel-aligned while the copper frame tilts under them.
 		_text(pose * Vector2(0, 34), _word(id), _fit(_word(id), 238, 26, true), GOLD, true)
 		_description(id, pose * Vector2(0, 114), 229, 16, 25)
@@ -383,7 +452,7 @@ func _draw() -> void:
 		return
 	var mode: String = campaign.mode if campaign != null else "practice"
 	var overlay := mode == "draft"
-	if overlay:
+	if overlay and not _draft_back:
 		draw_rect(Rect2(Vector2.ZERO, size), Color("060a17de"))
 	for i in 4:
 		var delta := Vector2(1 if i%2 == 0 else -1, 1 if i<2 else -1)

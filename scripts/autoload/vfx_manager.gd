@@ -7,9 +7,27 @@ const GOLD := Color(1.9, 1.12, 0.31)
 const TEAL := Color(0.42, 1.6, 1.42)
 var additive := CanvasItemMaterial.new()
 var _textures := {}
+var _disc: Texture2D
+var compatibility := RenderingServer.get_current_rendering_method() == "gl_compatibility"
 
 func _ready() -> void:
 	additive.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	if compatibility:
+		# A shared, feathered white dot lets GLES batch hundreds of motes and
+		# aim markers without tessellating and uploading each circle per tick.
+		var image := Image.create(32,32,false,Image.FORMAT_RGBA8)
+		for y in 32:
+			for x in 32:
+				var r := Vector2(x-15.5,y-15.5).length()
+				image.set_pixel(x,y,Color(1,1,1,1.0-smoothstep(7.0,16.0,r)))
+		_disc = ImageTexture.create_from_image(image)
+
+func dot(canvas: CanvasItem, p: Vector2, radius: float, tint: Color) -> void:
+	if not compatibility:
+		canvas.draw_circle(p,radius,tint,true,-1,true)
+		return
+	var extent := Vector2.ONE * (radius + 0.94)
+	canvas.draw_texture_rect(_disc,Rect2(p-extent,extent*2),false,tint)
 
 func make_material(shader: Shader) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
