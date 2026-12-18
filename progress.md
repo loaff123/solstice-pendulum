@@ -79,11 +79,13 @@
 
 ### Phase 8: Milestone 4 — HTML5 WebGL2 Click-to-Play Build for itch.io
 
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-18 12:41+11:00
 - Actions taken:
-  - Verified `D:\DevTools\Godot\downloads\Godot_v4.7.2-stable_export_templates.tpz` already contains `templates/web_nothreads_release.zip` and `templates/web_nothreads_debug.zip`, and Python `fontTools` + `NotoSerifSC-VF.ttf` / `NotoSansSC-VF.ttf` are installed.
-  - Authoring `docs/MILESTONE4_WEB_SPEC.md` and resuming persistent GPT-6.3-Astra session (`01a2840d-2a8a-7603-9aef-b9bb7a83702e`, `ultra`) for Milestone 4.
+  - Resumed persistent GPT-6.3-Astra (`01a2840d-2a8a-7603-9aef-b9bb7a83702e`, `ultra`) to implement single-threaded WebGL2 export, `fontTools` subsetted embedded SIL OFL Noto Serif SC / Noto Sans SC fonts, QOA audio compression, Web Audio autoplay unlock, canvas contextmenu guard, Web 4-button title layout, and IndexedDB direct-write save fallback.
+  - Completed independent QA Gate 4 (`docs/QA_REVIEW_M4.md`): 1,889/1,889 headless assertions passed, OpenGL3 Compatibility renders verified, local Chrome WebGL2 live audit passed with zero console/WASM/WebGL errors.
+  - Installed and verified official itch.io `butler` v15.32.0 at `D:\DevTools\butler\butler.exe` (updated `ENVIRONMENT.md`), authorized cleanly via Chrome OAuth, pushed both `html5` and `win64` channels directly to `roguevariable/solstice-pendulum`, updated GitHub `main` (`cb165be`) and Release `v1.0.0` assets.
+  - Switched itch.io project to HTML (`960×540` embed + Fullscreen button, no SharedArrayBuffer required), removed old External file link, clicked live **Run game** on `https://roguevariable.itch.io/solstice-pendulum`, and visually confirmed the live hosted WebGL2 iframe renders cleanly with zero errors.
 
 ## Test Results
 
