@@ -77,6 +77,14 @@
   - Created, configured, styled (custom `#0b0f1a` / `#141b2d` / `#f4ede0` / `#e8c67b` Celestial Horology theme), and published public itch.io page `https://roguevariable.itch.io/solstice-pendulum` (game ID `5650845`) with Windows x86_64 release download (`SolsticePendulum-v1.0.0-win64.zip` via GitHub Release external download), Genre `Action`, 6 tags (`roguelite`, `2d`, `godot`, `top-down`, `boss-rush`, `singleplayer`), complete AI generation disclosure, and bilingual description.
   - Verified public HTTP 200 status for GitHub repo, GitHub Release `v1.0.0`, and itch.io page; noted `chrome-devtools-mcp` workspace-root restriction on direct local file uploads for optional itch.io CDN cover/screenshots.
 
+### Phase 8: Milestone 4 — HTML5 WebGL2 Click-to-Play Build for itch.io
+
+- **Status:** in_progress
+- **Started:** 2026-12-18 12:41+11:00
+- Actions taken:
+  - Verified `D:\DevTools\Godot\downloads\Godot_v4.7.2-stable_export_templates.tpz` already contains `templates/web_nothreads_release.zip` and `templates/web_nothreads_debug.zip`, and Python `fontTools` + `NotoSerifSC-VF.ttf` / `NotoSansSC-VF.ttf` are installed.
+  - Authoring `docs/MILESTONE4_WEB_SPEC.md` and resuming persistent GPT-6.3-Astra session (`01a2840d-2a8a-7603-9aef-b9bb7a83702e`, `ultra`) for Milestone 4.
+
 ## Test Results
 
 | Test | Input | Expected | Actual | Status |

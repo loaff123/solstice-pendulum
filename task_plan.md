@@ -8,11 +8,11 @@ Collaborate with GPT-6.3-Astra (persistent Codex thread, `ultra` reasoning effor
 
 ## Next Step
 
-All phases (1–7) complete. Both GitHub and itch.io releases are live and verified.
+Dispatch Milestone 4 (HTML5 / WebGL2 Click-to-Play Build for itch.io) to persistent GPT-6.3-Astra session (`01a2840d-2a8a-7603-9aef-b9bb7a83702e`, `ultra` effort), then run QA Gate 4 in real Chrome WebGL2 and update itch.io + GitHub Releases.
 
 ## Current Phase
 
-Phase 7 (Complete)
+Phase 8
 
 ## Phases
 
@@ -67,6 +67,13 @@ Phase 7 (Complete)
 - [x] Create and publish public itch.io game page (`https://roguevariable.itch.io/solstice-pendulum`) with bilingual description, Action genre, 6 tags, AI disclosure, Windows release download link, and custom dark indigo/brass theme
 - [x] Verify live GitHub and itch.io URLs (all HTTP 200)
 - **Status:** complete
+
+### Phase 8: Milestone 4 — HTML5 WebGL2 Click-to-Play Build (Astra Build + QA Gate 4 + itch.io HTML5 Update)
+
+- [ ] Author Milestone 4 Web HTML5 specification (`docs/MILESTONE4_WEB_SPEC.md`) and resume persistent GPT-6.3-Astra (`ultra`)
+- [ ] Run QA Gate 4: verify headless tests, OpenGL3 Compatibility visuals, embedded CJK fonts, live Chrome WebGL2 playability (zero console/WebGL errors, zero tofu glyphs, RMB no context menu)
+- [ ] Publish HTML5 click-to-play build (`SolsticePendulum-v1.0.0-web.zip`) to GitHub Release & itch.io
+- **Status:** in_progress
 
 ## Key Questions
 
