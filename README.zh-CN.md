@@ -71,11 +71,6 @@ Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tests/r
 Godot_v4.7.2-stable_win64_console.exe --headless --path . --export-release "Windows Desktop" "build/SolsticePendulum.exe"
 ```
 
-## 联合创作
+## 设计与测试记录
 
-- **Antigravity** — 创意指导、游戏设计、规格与质量验收
-- **GPT-6.3-Astra** — 美术流程、音频合成、着色器与 Godot 4.7.2 工程实现
-
-设计与测试记录
-
-`docs/GDD.md` · `docs/ART_AUDIO_SPEC.md` · `docs/DELIVERY_LOG.md` · `docs/QA_REVIEW_M1..M3.md`
+`docs/GDD.md` · `docs/ART_AUDIO_SPEC.md` · `docs/DELIVERY_LOG.md` · `docs/QA_REVIEW_M1..M4.md`

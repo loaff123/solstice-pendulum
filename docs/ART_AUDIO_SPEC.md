@@ -1,8 +1,5 @@
 # Art, Shader & Audio Specification — SOLSTICE PENDULUM (《日蚀钟摆》)
 
-**Creative Director:** Antigravity  
-**Asset & Audio Author:** GPT-6.3-Astra  
-
 ---
 
 ## 1. Visual Art Direction: "Illuminated Celestial Horology"

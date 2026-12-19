@@ -1,21 +1,18 @@
 # Milestone Breakdown & QA Acceptance Contract — SOLSTICE PENDULUM (《日蚀钟摆》)
 
-**Producer / QA Gatekeeper:** Antigravity  
-**Developer / Artist / Sound Designer:** GPT-6.3-Astra  
-
 ---
 
 ## Ownership & Workspace Boundaries
 
-- **Antigravity owns:** `task_plan.md`, `findings.md`, `progress.md`, `docs/GDD.md`, `docs/ART_AUDIO_SPEC.md`, `docs/MILESTONES.md`, and QA review reports (`docs/QA_REVIEW_M*.md`). Do NOT modify these files.
-- **GPT-6.3-Astra owns:** All Godot engineering, scripts, scenes, shaders, resources, asset generators, art PNGs, audio WAVs, tests, export presets, and `docs/DELIVERY_LOG.md` (where Astra summarizes each milestone/fix delivery).
+- Keep the following files unchanged during implementation. These include `task_plan.md`, `findings.md`, `progress.md`, `docs/GDD.md`, `docs/ART_AUDIO_SPEC.md`, `docs/MILESTONES.md`, and QA review reports (`docs/QA_REVIEW_M*.md`).
+- Implementation covers Godot scripts, scenes, shaders, resources, asset generators, art PNGs, audio WAVs, tests and export presets. Record milestones and fixes in `docs/DELIVERY_LOG.md`.
 - **Godot Binary for Self-Verification:** `D:\DevTools\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe` (and GUI `.exe` for rendered screenshot capture).
 
 ---
 
 ## Milestone 1: Foundation, Art & Audio Pipeline, and Core Vertical Slice
 
-### Scope Required from Astra
+### Scope
 1. **Godot 4.7.2 Project Setup:** `project.godot` (`1280×720`, `canvas_items` + `expand`, clean input map, autoloads such as `GameState`, `AudioManager`, `Localization`, `VfxManager`), `default_bus_layout.tres` (`Master`, `BGM` with LowPassFilter, `SFX` with Limiter).
 2. **Full Art Generator & Assets (`tools/generate_art.py`):** Run script to generate ALL sprites, arena dial, gear rings, player, pendulum, enemies, boss, 9 relic medallions, UI icons, and particles per `docs/ART_AUDIO_SPEC.md`.
 3. **Full Audio Generator & Assets (`tools/generate_audio.py`):** Run script to generate ALL 3 synchronized BGM stems, 8 pentatonic chimes, and 18 gameplay/UI SFX WAVs per `docs/ART_AUDIO_SPEC.md`.
@@ -30,7 +27,7 @@
    - `tests/run_tests.gd`: Headless unit/integration tests runnable via Godot `--headless --script res://tests/run_tests.gd` (tests ricochet physics, Harmonic Chain scaling, Snap Recall homing/piercing, Perfect Catch window, Sanctuary Bell bounce refill, localization keys).
    - `tests/capture_qa_shots.gd`: Deterministic visual capture script that launches scenes cleanly in Godot and saves PNGs into `qa_screenshots/` (for M1: `m1_arena_idle.png`, `m1_chrono_aim.png`, `m1_recall_chime.png`).
 
-### QA Gate 1 Acceptance Criteria (Antigravity Audit)
+### QA Gate 1 Acceptance Criteria
 - [ ] Zero Godot script parse errors, shader compile errors, or runtime errors in headless and rendered runs.
 - [ ] Visual inspection of generated sprites (`arena_floor_dial.png`, `player_bellbearer.png`, `sun_pendulum.png`, enemies, boss, relic medallions) confirms high craft, crisp silhouettes, warm brass/indigo palette—zero raw placeholder slop.
 - [ ] Programmatic WAV audit confirms ALL 29 audio files exist, non-empty, RMS healthy, peak <= `0.98`, and 3 BGM stems have identical exact sample length.
@@ -41,7 +38,7 @@
 
 ## Milestone 2: Enemy Roster, 5-Wave Campaign, Grand Horologist Boss & 9 Relics
 
-### Scope Required from Astra
+### Scope
 1. **All 4 Regular Enemies:**
    - `Cinder Mote` (pack swarmer + close leap + glass shatter)
    - `Prism Lancer` (telegraph laser + high-speed lunge + wall/pillar crash stun!)
@@ -59,7 +56,7 @@
    - Extend `tests/run_tests.gd` to test every enemy mechanic (including Belfry Golem front-block vs rear-recall backstab, Prism Lancer wall-stun, Cantor orb destruction), Boss Phase 1→2 transition + Armor Break, AND all 9 Relics individually!
    - Extend `tests/capture_qa_shots.gd` to capture: `m2_combat_golem_shield.png`, `m2_relic_draft.png`, `m2_boss_phase1.png`, `m2_boss_phase2.png`.
 
-### QA Gate 2 Acceptance Criteria (Antigravity Audit)
+### QA Gate 2 Acceptance Criteria
 - [ ] All 4 enemies, Boss Phases 1–2, and all 9 Relics verified via code inspection + passing headless simulation tests (no stubbed/no-op relics!).
 - [ ] Visual inspection of `m2_combat_golem_shield.png`, `m2_relic_draft.png`, `m2_boss_phase1.png`, and `m2_boss_phase2.png` confirms unmistakable enemy silhouettes, readable telegraphs, crisp non-overlapping Relic cards with bespoke icons, clear Boss HP bar, and zero visual glitches.
 - [ ] Zero runtime/script/orphan errors during full automated combat simulation.
@@ -68,7 +65,7 @@
 
 ## Milestone 3: Complete Game Loop, Bilingual Polish, Juice & Ship-Readiness
 
-### Scope Required from Astra
+### Scope
 1. **Animated Title Screen (`scenes/ui/title_screen.tscn`) as Project Main Scene:**
    - Live animated Celestial Orrery backdrop, refined title typography (**《日蚀钟摆》 · SOLSTICE PENDULUM**), Start Run, Endless Eclipse Mode, Language (`中文 / EN`), Settings, Quit, and Best Record display.
 2. **Diegetic Wave-1 Control Prompts, Pause/Settings Menu & End Screens:**
@@ -83,7 +80,7 @@
    - `tests/capture_qa_shots.gd` capturing the complete 8-shot visual suite (`m3_title_zh.png`, `m3_title_en.png`, `m3_combat_hud.png`, `m3_chrono_aim.png`, `m3_recall_chime.png`, `m3_relic_draft.png`, `m3_boss_battle.png`, `m3_pause_menu.png`, `m3_victory_screen.png`).
    - Configure `export_presets.cfg` and produce a verified standalone Windows build under `build/SolsticePendulum.exe` (using Godot 4.7.2's installed Windows export templates) + verify the exported `.exe` starts cleanly without missing resources!
 
-### QA Gate 3 Final Ship Acceptance Criteria (Antigravity Audit)
+### QA Gate 3 Final Ship Acceptance Criteria
 - [ ] Full automated test suite passes `100%` with `0` script errors, `0` parser warnings, `0` null/orphan leaks.
 - [ ] Visual inspection of ALL 9 rendered screenshots confirms museum-grade indie polish, crisp Chinese & English typography, zero overlapping/clipped text, vivid figure-ground contrast, and cohesive stained-glass brass aesthetic.
 - [ ] Full WAV & bus audit confirms clean audio levels, seamless BGM loop sync, and working low-pass / limiter routing.

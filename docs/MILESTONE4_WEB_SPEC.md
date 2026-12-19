@@ -1,8 +1,5 @@
 # Milestone 4 Specification — HTML5 / WebGL2 Click-to-Play Build (SOLSTICE PENDULUM)
 
-**Producer / QA Gatekeeper:** Antigravity  
-**Engineer:** GPT-6.3-Astra  
-
 ---
 
 ## Goal
@@ -45,10 +42,10 @@ Produce a fast-loading, visually faithful, zero-error **HTML5 / WebGL2 single-th
 
 ---
 
-## QA Gate 4 Acceptance Criteria (Antigravity Independent Audit)
+## QA Gate 4 Acceptance Criteria
 - [ ] All headless assertions pass (`0` failures, `0` errors, `0` warnings), including 100% bundled-font glyph coverage for every ZH/EN localization string.
 - [ ] `build/SolsticePendulum-v1.0.0-web.zip` exists with `index.html` at root, single-threaded (`nothreads`, no SharedArrayBuffer dependency), compact size (`<= 30 MB` target).
-- [ ] Antigravity serves `build/web/` over local HTTP and opens it live in **real Chrome (WebGL2)**:
+- [ ] Serve `build/web/` over local HTTP and open it in Chrome with WebGL2.
   - Zero console / WASM / WebGL / shader errors.
   - Title Screen renders crisp Chinese & English (zero tofu boxes!), no Quit button in Web mode, animated eclipse orrery runs smoothly.
   - Clicking `开始征程` enters gameplay cleanly, `RMB` does NOT open Chrome context menu, Chrono Aim / Recall / HUD render cleanly with zero visual corruption.

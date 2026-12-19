@@ -1,7 +1,5 @@
 # Game Design Document — SOLSTICE PENDULUM (《日蚀钟摆》)
 
-**Producer / Creative Director:** Antigravity  
-**Lead Implementation Partner (Art, Audio, Code, Godot Engineering):** GPT-6.3-Astra  
 **Engine:** Godot `4.7.2-stable` (`D:\DevTools\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe`)  
 **Workspace Root:** `c:\Users\X\Desktop\NewGame2`
 

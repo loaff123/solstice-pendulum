@@ -2,7 +2,7 @@
 
 ## Milestone 1 · Ready for QA Gate 1 · 18 December 2026
 
-The project opens directly into [the arena](../scenes/game/arena.tscn). The full art and audio sets, four shaders, four autoloads, three audio buses, bilingual [HUD](../scenes/ui/hud.tscn), core mechanics and QA harness are in place. The next step is Antigravity’s Gate 1 review under [the Producer roadmap](../task_plan.md), phase 2.
+The project opens directly into [the arena](../scenes/game/arena.tscn). The full art and audio sets, four shaders, four autoloads, three audio buses, bilingual [HUD](../scenes/ui/hud.tscn), core mechanics and QA harness are in place. The next step is the Gate 1 review under [the Producer roadmap](../task_plan.md), phase 2.
 
 ### Play the slice
 
@@ -84,7 +84,7 @@ All three design documents were reviewed. PowerShell blocked the planning helper
 
 ## Milestone 2 · Phase 3
 
-Gate 1 baseline `fcf66e8` was checked against the Producer review. The implementation is ready for Antigravity's QA Gate 2 review. Producer approval is pending. The roadmap remains in `task_plan.md` at Phase 3.
+The Gate 1 baseline `fcf66e8` was checked against the review. Gate 2 approval is pending under Phase 3 of `task_plan.md`.
 
 ### Playable build
 
@@ -162,7 +162,7 @@ Reviewed the Producer's `task_plan.md`, three specifications and QA Gate 2 revie
 
 ### Gate 3 handoff
 
-Implementation and local verification are complete. Antigravity owns the QA verdict. The Windows game is ready to launch from [build/SolsticePendulum.exe](../build/SolsticePendulum.exe). The build stays on disk outside version control. No commit or change to the Producer's ignore rules was made.
+Implementation and local verification are complete. QA approval is pending. The Windows game is ready to launch from [build/SolsticePendulum.exe](../build/SolsticePendulum.exe). The build stays on disk outside version control. No commit or change to the Producer's ignore rules was made.
 
 - The main scene is `scenes/ui/title_screen.tscn`. The animated brass orrery, star chart, sun, eclipse, tether and dust frame a bilingual keyboard and mouse menu. The title reads the best-record plaque from the active profile. A 0.14 s fade on each side of a scene change locks input during the transition.
 - Start Run enters Wave 1. Direct Endless starts a fresh run at Wave 6. Continue Endless keeps the campaign's four relics and cumulative stats. The summary clock measures combat time and excludes menus and wave interludes. Score and wave improve independently. The campaign victory increments the victory count once.
@@ -286,4 +286,4 @@ Used an isolated Chrome 159.0.8154.60 headless profile with hardware WebGL2 via 
 - Checked the indigo loading screen with delayed pack delivery, bilingual four-row title, Start Run, Wave 1, held LMB preview, release, RMB Recall, checked-off hints and pause. The canvas context-menu event was prevented. Adaptive sizing followed a live 960×540 to 1024×640 resize. Also exercised 1280×720. The language choice survived a page reload with IndexedDB available.
 - With document activation required, the single AudioContext started suspended at time zero. Both a first click and a first keypress after reload independently moved it to running at 48 kHz. All 60 analyzer readings per gesture were nonzero. Local Chrome captures are under `qa_screenshots/m4_adaptive_*.png` and `m4_chrome_*.png`.
 
-**Next step** is Antigravity's independent Chrome audit under Phase 8 of `task_plan.md`. The iframe checks were local. Hosted itch.io storage policy, CDN behavior and publication remain with the Producer.
+The next step is an independent Chrome audit under Phase 8 of `task_plan.md`. The iframe checks were local. Hosted itch.io storage policy, CDN behavior and publication remain with the Producer.
